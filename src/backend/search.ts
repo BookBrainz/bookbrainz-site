@@ -23,8 +23,7 @@ export async function getSearchPage(orm: ORM, {from, query, size, type}: SearchP
 	};
 	return {
 		entityTypes: Object.keys(getEntityModels(orm)),
-		initialResults: newResultsArray,
 		nextEnabled,
-		total: newResultsArray.length
+		results: newResultsArray
 	};
 }
