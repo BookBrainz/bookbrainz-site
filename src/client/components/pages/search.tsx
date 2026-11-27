@@ -22,6 +22,7 @@ import CallToAction from './parts/call-to-action';
 import Pagination from './parts/pagination';
 import React from 'react';
 import SearchField from './parts/search-field';
+import type {SearchResult} from '../../../common/types/search';
 import SearchResults from './parts/search-results';
 import type {SiteUser} from '../../../common/types/site';
 import {useTranslation} from 'react-i18next';
@@ -31,7 +32,7 @@ type Props = {
 	from: number,
 	nextEnabled: boolean,
 	query: string,
-	results: unknown[],
+	results: SearchResult[],
 	size: number,
 	type: string,
 	user: SiteUser | null
