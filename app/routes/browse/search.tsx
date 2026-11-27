@@ -18,8 +18,8 @@ export const loader = siteErrors(async ({context, request}: Route.LoaderArgs) =>
 	const type = searchParams.getAll('type').join(',');
 	const size = intParam(searchParams, 'size', 20);
 	const from = intParam(searchParams, 'from', 0);
-	const {entityTypes, nextEnabled, results} = await backend.search.getPage({from, query, size, type});
-	return {entityTypes, from, nextEnabled, query, results, size, type, user: user ?? null};
+	const {nextEnabled, results} = await backend.search.getPage({from, query, size, type});
+	return {from, nextEnabled, query, results, size, type, user: user ?? null};
 });
 
 export default function Search({loaderData}: Route.ComponentProps) {
