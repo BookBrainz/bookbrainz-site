@@ -21,8 +21,8 @@ export const loader = siteErrors(async ({context, request}: Route.LoaderArgs) =>
 	const query = searchParams.get('q') ?? '';
 	const size = intParamOrDefault(searchParams, 'size', 20);
 	const from = intParamOrDefault(searchParams, 'from', 0);
-	const {initialResults, nextEnabled} = await backend.admin.searchEditors({from, query, size});
-	return {from, initialResults, nextEnabled, query, resultsPerPage: size};
+	const {nextEnabled, results} = await backend.admin.searchEditors({from, query, size});
+	return {from, nextEnabled, query, results, size};
 });
 
 export default function AdminPanel({loaderData}: Route.ComponentProps) {
