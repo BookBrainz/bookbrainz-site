@@ -3,6 +3,7 @@
  * Replace the disables with proper ORM types.
  */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-return */
+import type {Gender} from '../common/types/site';
 import type {ORM} from 'bookbrainz-data';
 
 
@@ -24,7 +25,7 @@ export async function getProfileEditData(orm: ORM, {editorId}: {editorId: number
 	};
 }
 
-export async function getGenders(orm: ORM): Promise<Array<{id: number, name: string}>> {
+export async function getGenders(orm: ORM): Promise<Gender[]> {
 	const genders = await new orm.Gender().orderBy('id').fetchAll();
 	return genders.toJSON();
 }

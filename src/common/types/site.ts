@@ -4,6 +4,11 @@ export type SiteUser = {
 	privs: number
 };
 
+export type Gender = {
+	id: number,
+	name: string
+};
+
 export type Alert = {
 	level: 'danger' | 'info' | 'success' | 'warning',
 	message: string
