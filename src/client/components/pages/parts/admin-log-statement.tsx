@@ -16,12 +16,12 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-import PropTypes from 'prop-types';
+import type {AdminLog} from '../../../../common/types/admin-log';
 import React from 'react';
 import {constructAdminLogStatement} from '../../../helpers/adminLogs';
 
 
-function AdminLogStatement({logData}) {
+export default function AdminLogStatement({logData}: {logData: AdminLog}) {
 	const {note} = logData;
 	return (
 		<>
@@ -35,11 +35,3 @@ function AdminLogStatement({logData}) {
 		</>
 	);
 }
-
-AdminLogStatement.propTypes = {
-	logData: PropTypes.object.isRequired
-};
-
-AdminLogStatement.displayName = 'AdminLogStatement';
-
-export default AdminLogStatement;
