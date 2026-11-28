@@ -32,11 +32,10 @@ type Props = {
 };
 
 export default function AdminPanelSearchResults({results, updateResultsOnPrivsChange}: Props) {
-	const [selectedUser, setSelectedUser] = useState<EditorSearchResult>();
-	const [showModal, setShowModal] = useState(false);
+	const [selectedUser, setSelectedUser] = useState<EditorSearchResult | null>(null);
 
 	const closeModal = useCallback(() => {
-		setShowModal(false);
+		setSelectedUser(null);
 	}, []);
 
 	if (results.length === 0) {
@@ -65,7 +64,6 @@ export default function AdminPanelSearchResults({results, updateResultsOnPrivsCh
 						// eslint-disable-next-line react/jsx-no-bind
 						onClick={() => {
 							setSelectedUser(result);
-							setShowModal(true);
 						}}
 					>
 						Edit
@@ -77,15 +75,12 @@ export default function AdminPanelSearchResults({results, updateResultsOnPrivsCh
 
 	return (
 		<div>
-			{showModal && (
-				<div>
-					<PrivsEditModal
-						handleCloseModal={closeModal}
-						show={showModal}
-						targetUser={selectedUser}
-						updateResultsOnPrivsChange={updateResultsOnPrivsChange}
-					/>
-				</div>
+			{selectedUser && (
+				<PrivsEditModal
+					handleCloseModal={closeModal}
+					targetUser={selectedUser}
+					updateResultsOnPrivsChange={updateResultsOnPrivsChange}
+				/>
 			)}
 			<h3 className="search-results-heading">
 				Search Results
