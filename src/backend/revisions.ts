@@ -3,9 +3,13 @@
  * Replace the disables with proper ORM types.
  */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access */
-import type {EntityType} from 'bookbrainz-data/lib/types/schema';
+import type {Revision, RevisionEntity} from '../common/types/revision';
+import type {EditorRef} from '../common/types/site';
+import type {EntityTypeString} from 'bookbrainz-data/lib/types/entity';
 import type {ORM} from 'bookbrainz-data';
 
+
+type RevisionRow = {author: EditorRef, createdAt: Date, id: number, isMerge: boolean};
 
 type EntityRevisionModel = ORM['AuthorRevision'] | ORM['EditionGroupRevision'] | ORM['EditionRevision'] |
 	ORM['PublisherRevision'] | ORM['SeriesRevision'] | ORM['WorkRevision'];
@@ -13,20 +17,6 @@ type EntityRevisionModel = ORM['AuthorRevision'] | ORM['EditionGroupRevision'] |
 // Bookshelf accepts `merge` and `remove` but its types do not list them, so the options are kept in a variable.
 // Without them rows that share an id would be merged: a revision can change several entities of one type.
 const fetchOptions = {merge: false, remove: false, require: false, withRelated: ['data.aliasSet.defaultAlias']};
-
-type RevisionEntity = {
-	bbid: string,
-	defaultAlias?: unknown,
-	parentAlias?: unknown,
-	type: EntityType
-};
-
-export type Revision = {
-	editor: unknown,
-	entities: RevisionEntity[],
-	revisionId: number,
-	[key: string]: unknown
-};
 
 /**
  * Fetches the entities affected by a revision, their alias
@@ -56,11 +46,11 @@ export async function getAssociatedEntityRevisions(revisions: Revision[], orm: O
 			});
 		if (entityRevisions?.length) {
 			const entityRevisionsJSON = entityRevisions.toJSON() as Array<{
-				bbid: string, data?: {aliasSet: {defaultAlias: unknown}}, id: number
+				bbid: string, data?: {aliasSet: {defaultAlias: {name: string}}}, id: number
 			}>;
 			for (const entityRevision of entityRevisionsJSON) {
 				const entity = await new Entity({bbid: entityRevision.bbid}).fetch();
-				const type = entity.get('type') as EntityType;
+				const type = entity.get('type') as EntityTypeString;
 				const bbid = entity.get('bbid') as string;
 				const entityProps: RevisionEntity = {bbid, type};
 				if (entityRevision.data) {
@@ -95,13 +85,16 @@ export async function getOrderedRevisions(from: number, size: number, orm: ORM) 
 			offset: from,
 			withRelated: ['author']
 		});
-	const revisionsJSON = revisions.toJSON() as Array<{author: unknown, authorId?: number, id: number}>;
+	const revisionsJSON: RevisionRow[] = revisions.toJSON();
 
-	const formattedRevisions: Revision[] = revisionsJSON.map((rev) => {
-		delete rev.authorId;
-		const {author: editor, id: revisionId, ...otherProps} = rev;
-		return {editor, entities: [], revisionId, ...otherProps};
-	});
+	// The author is an editor row, which holds the editor's OAuth tokens
+	const formattedRevisions: Revision[] = revisionsJSON.map(({author, createdAt, id, isMerge}) => ({
+		createdAt,
+		editor: {id: author.id, name: author.name},
+		entities: [],
+		isMerge,
+		revisionId: id
+	}));
 
 	return getAssociatedEntityRevisions(formattedRevisions, orm);
 }

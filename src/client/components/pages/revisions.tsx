@@ -19,6 +19,7 @@
 
 import React, {useState} from 'react';
 import PagerElement from './parts/pager';
+import type {Revision} from '../../../common/types/revision';
 import RevisionsTable from './parts/revisions-table';
 import {useTranslation} from 'react-i18next';
 
@@ -28,7 +29,7 @@ const PAGINATION_URL = './revisions/revisions';
 type Props = {
 	from?: number,
 	nextEnabled: boolean,
-	results?: unknown[],
+	results?: Revision[],
 	showEntities?: boolean,
 	showRevisionEditor?: boolean,
 	size?: number

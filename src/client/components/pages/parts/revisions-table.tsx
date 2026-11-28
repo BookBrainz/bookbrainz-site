@@ -16,26 +16,31 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-import * as bootstrap from 'react-bootstrap';
-import * as utilsHelper from '../../../helpers/utils';
+import {formatDate, stringToHTMLWithLinks} from '../../../helpers/utils';
 import {genEntityIconHTMLElement, getEntityLabel, getEntityUrl} from '../../../helpers/entity';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import PropTypes from 'prop-types';
 import React from 'react';
+import type {Revision} from '../../../../common/types/revision';
+import {Table} from 'react-bootstrap';
 import {faCodeBranch} from '@fortawesome/free-solid-svg-icons';
 import {useTranslation} from 'react-i18next';
 
 
-const {Table} = bootstrap;
-const {formatDate, stringToHTMLWithLinks} = utilsHelper;
+type Props = {
+	results: Revision[],
+	showEntities?: boolean,
+	showRevisionEditor?: boolean,
+	showRevisionNote?: boolean,
+	tableHeading?: string
+};
 
-function RevisionsTable({
+export default function RevisionsTable({
 	results,
 	showEntities = false,
 	showRevisionNote = false,
 	showRevisionEditor = false,
 	tableHeading = 'Recent Activity'
-}) {
+}: Props) {
 	const {t: translate} = useTranslation();
 	return (
 		<div>
@@ -52,20 +57,20 @@ function RevisionsTable({
 					>
 						<thead>
 							<tr>
-								<th width="16%">{translate('pages.revisions.headerId')}</th>
+								<th style={{width: '16%'}}>{translate('pages.revisions.headerId')}</th>
 								{
 									showEntities ?
-										<th width="42%">{translate('pages.revisions.headerModifiedEntities')}</th> : null
+										<th style={{width: '42%'}}>{translate('pages.revisions.headerModifiedEntities')}</th> : null
 								}
 								{
 									showRevisionEditor ?
-										<th width="25%">{translate('pages.revisions.headerUser')}</th> : null
+										<th style={{width: '25%'}}>{translate('pages.revisions.headerUser')}</th> : null
 								}
 								{
 									showRevisionNote ?
-										<th width="16%">{translate('common.note')}</th> : null
+										<th style={{width: '16%'}}>{translate('common.note')}</th> : null
 								}
-								<th width="16%">{translate('common.date')}</th>
+								<th style={{width: '16%'}}>{translate('common.date')}</th>
 							</tr>
 						</thead>
 
@@ -118,7 +123,7 @@ function RevisionsTable({
 											showRevisionNote ?
 												<td>
 													{
-														revision.notes.map(note => (
+														revision.notes?.map(note => (
 															<div className="revision-note clearfix" key={note.id}>
 																<span className="note-content">
 																	{stringToHTMLWithLinks(note.content)}
@@ -150,14 +155,3 @@ function RevisionsTable({
 
 	);
 }
-
-RevisionsTable.propTypes = {
-	results: PropTypes.array.isRequired,
-	showEntities: PropTypes.bool,
-	showRevisionEditor: PropTypes.bool,
-	showRevisionNote: PropTypes.bool,
-	tableHeading: PropTypes.string
-};
-RevisionsTable.displayName = 'RevisionsTable';
-
-export default RevisionsTable;
