@@ -16,43 +16,35 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-
-import React, {useState} from 'react';
-import PagerElement from './parts/pager';
+import Pagination from './parts/pagination';
+import React from 'react';
 import type {Revision} from '../../../common/types/revision';
 import RevisionsTable from './parts/revisions-table';
 import {useTranslation} from 'react-i18next';
 
 
-const PAGINATION_URL = './revisions/revisions';
-
 type Props = {
-	from?: number,
+	from: number,
 	nextEnabled: boolean,
-	results?: Revision[],
-	showEntities?: boolean,
-	showRevisionEditor?: boolean,
-	size?: number
+	results: Revision[],
+	size: number
 };
 
-export default function RevisionsPage({from = 0, nextEnabled, results = [], showEntities = true, showRevisionEditor = true, size = 20}: Props) {
+// The page of revisions is in the address; the route's loader reads it
+export default function RevisionsPage({from, nextEnabled, results, size}: Props) {
 	const {t: translate} = useTranslation();
-	const [currentResults, setCurrentResults] = useState(results);
-
 	return (
 		<div id="pageWithPagination">
 			<RevisionsTable
-				results={currentResults}
-				showEntities={showEntities}
-				showRevisionEditor={showRevisionEditor}
+				showEntities
+				showRevisionEditor
+				results={results}
 				tableHeading={translate('pages.revisions.recentActivity')}
 			/>
-			<PagerElement
+			<Pagination
 				from={from}
 				nextEnabled={nextEnabled}
-				paginationUrl={PAGINATION_URL}
-				results={currentResults}
-				searchResultsCallback={setCurrentResults}
+				shown={results.length}
 				size={size}
 			/>
 		</div>

@@ -34,7 +34,6 @@ import registerRouter from './routes/register';
 import relationshipTypeRouter from './routes/type-editor/relationship-type';
 import reviewsRouter from './routes/reviews';
 import revisionRouter from './routes/revision';
-import revisionsRouter from './routes/revisions';
 import searchRouter from './routes/search';
 import seriesRouter from './routes/entity/series';
 import unifiedFormRouter from './routes/unifiedform';
@@ -51,7 +50,6 @@ function initRootRoutes(app) {
 	app.use('/', wikimediaRouter);
 	app.use('/search', searchRouter);
 	app.use('/register', registerRouter);
-	app.use('/revisions', revisionsRouter);
 	app.use('/collections', collectionsRouter);
 	app.use('/external-service', externalServiceRouter);
 	app.use('/webhooks', webhooksRouter);
