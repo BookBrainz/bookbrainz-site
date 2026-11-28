@@ -47,7 +47,7 @@ export interface DateObject {
  * @param {object} instance - Entity object.
  * @returns {object} - New object with injected properties.
  */
-export function injectDefaultAliasName(instance: Record<string, any>) {
+export function injectDefaultAliasName(instance: Record<string, any> | null) {
 	if (instance && instance.name) {
 		return Object.assign({}, instance, {
 			defaultAlias: {
