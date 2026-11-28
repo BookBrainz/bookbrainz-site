@@ -16,41 +16,30 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-import React, {useState} from 'react';
 import type {AdminLog} from '../../../common/types/admin-log';
 import AdminLogsTable from './parts/admin-logs-table';
-import PagerElement from './parts/pager';
+import Pagination from './parts/pagination';
+import React from 'react';
 
 
 type Props = {
-	from?: number,
+	from: number,
 	nextEnabled: boolean,
-	results?: AdminLog[],
-	size?: number
+	results: AdminLog[],
+	size: number
 };
 
-
-function AdminLogsPage({from = 0, nextEnabled, results = [], size = 20}: Props) {
-	const [logs, setLogs] = useState(results);
-	const paginationUrl = './admin-logs/admin-logs';
+// The page of logs is in the address; the route's loader reads it
+export default function AdminLogsPage({from, nextEnabled, results, size}: Props) {
 	return (
 		<div id="pageWithPagination">
-			<AdminLogsTable
-				results={logs}
-			/>
-			<PagerElement
+			<AdminLogsTable results={results}/>
+			<Pagination
 				from={from}
 				nextEnabled={nextEnabled}
-				paginationUrl={paginationUrl}
-				results={logs}
-				searchResultsCallback={setLogs}
+				shown={results.length}
 				size={size}
 			/>
 		</div>
 	);
 }
-
-
-AdminLogsPage.displayName = 'AdminLogsPage';
-
-export default AdminLogsPage;

@@ -17,7 +17,6 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-import adminLogsRouter from './routes/adminLogs';
 import adminPanelRouter from './routes/adminPanel';
 import authRouter from './routes/auth';
 import authorRouter from './routes/entity/author';
@@ -55,7 +54,6 @@ function initRootRoutes(app) {
 	app.use('/webhooks', webhooksRouter);
 	app.use('/user', userRouter);
 	app.use('/admin-panel', adminPanelRouter);
-	app.use('/admin-logs', adminLogsRouter);
 	app.use('/relationship-type', relationshipTypeRouter);
 	app.use('/identifier-type', identifierTypeRouter);
 }
