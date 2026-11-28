@@ -17,7 +17,7 @@
  */
 
 import React, {useState} from 'react';
-import {AdminLogDataT} from '../../../server/helpers/adminLogs';
+import type {AdminLog} from '../../../common/types/admin-log';
 import AdminLogsTable from './parts/admin-logs-table';
 import PagerElement from './parts/pager';
 
@@ -25,7 +25,7 @@ import PagerElement from './parts/pager';
 type Props = {
 	from?: number,
 	nextEnabled: boolean,
-	results?: AdminLogDataT[],
+	results?: AdminLog[],
 	size?: number
 };
 

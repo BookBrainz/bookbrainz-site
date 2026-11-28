@@ -4,6 +4,12 @@ export type SiteUser = {
 	privs: number
 };
 
+// An editor as the pages name and link them: never the whole row, which holds the editor's OAuth tokens
+export type EditorRef = {
+	id: number,
+	name: string
+};
+
 export type Gender = {
 	id: number,
 	name: string

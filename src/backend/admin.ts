@@ -3,7 +3,7 @@
  * Replace the disables with proper types.
  */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
-import type {AdminLogDataT} from '../server/helpers/adminLogs';
+import type {AdminLog} from '../common/types/admin-log';
 import type {EditorSearchResult} from '../common/types/search';
 import type {ORM} from 'bookbrainz-data';
 import {getNextEnabledAndResultsArray} from '../common/helpers/utils';
@@ -27,7 +27,13 @@ export async function getOrderedAdminLogs(from: number, size: number, orm: ORM) 
 			offset: from,
 			withRelated: ['admin', 'targetUser']
 		});
-	return logs.toJSON() as AdminLogDataT[];
+	const adminLogs: AdminLog[] = logs.toJSON();
+	// The admin and the editor are editor rows, which hold their OAuth tokens
+	return adminLogs.map(({admin, targetUser, ...log}) => ({
+		...log,
+		admin: {id: admin.id, name: admin.name},
+		targetUser: {id: targetUser.id, name: targetUser.name}
+	}));
 }
 
 export async function getAdminLogsPage(orm: ORM, {from, size}: {from: number, size: number}) {
