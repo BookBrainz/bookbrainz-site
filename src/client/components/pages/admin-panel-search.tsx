@@ -32,8 +32,7 @@ type Props = {
 	initialResults?: any[],
 	nextEnabled: boolean,
 	query?: string,
-	resultsPerPage?: number,
-	user?: Record<string, unknown>
+	resultsPerPage?: number
 };
 
 type State = {
@@ -49,8 +48,7 @@ class AdminPanelSearchPage extends React.Component<Props, State> {
 		initialResults: PropTypes.array,
 		nextEnabled: PropTypes.bool.isRequired,
 		query: PropTypes.string,
-		resultsPerPage: PropTypes.number,
-		user: PropTypes.object.isRequired
+		resultsPerPage: PropTypes.number
 	};
 
 	static defaultProps = {
@@ -156,7 +154,6 @@ class AdminPanelSearchPage extends React.Component<Props, State> {
 						<AdminPanelSearchResults
 							results={this.state.results}
 							updateResultsOnPrivsChange={this.updateResultsOnPrivsChange}
-							user={this.props.user}
 						/>
 						<PagerElement
 							from={this.props.from}

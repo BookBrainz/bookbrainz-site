@@ -118,7 +118,7 @@ router.post('/edit/handler', auth.isAuthenticatedForHandler, async (req, res) =>
 
 router.post('/privs/edit/handler', auth.isAuthenticatedForHandler, auth.isAuthorized(ADMIN), async (req, res, next) => {
 	const {Editor, AdminLog, bookshelf} = req.app.locals.orm;
-	const {adminId, newPrivs, note, oldPrivs, targetUserId} = req.body;
+	const {newPrivs, note, oldPrivs, targetUserId} = req.body;
 	const actionType = AdminActionType.CHANGE_PRIV;
 	try {
 		const trx = await bookshelf.transaction();
@@ -139,7 +139,7 @@ router.post('/privs/edit/handler', auth.isAuthenticatedForHandler, auth.isAuthor
 		await editor.save({privs: newPrivs}, {transacting: trx});
 		const logData: AdminLogDataT = {
 			actionType,
-			adminId,
+			adminId: req.user.id,
 			newPrivs,
 			note,
 			oldPrivs,

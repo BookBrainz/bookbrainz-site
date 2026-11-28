@@ -35,8 +35,7 @@ type AdminPanelSearchResultsState = {
 };
 type AdminPanelSearchResultsProps = {
 	results?: any[],
-	updateResultsOnPrivsChange: () => void,
-	user: Record<string, unknown>
+	updateResultsOnPrivsChange: () => void
 };
 
 
@@ -50,8 +49,7 @@ class AdminPanelSearchResults extends React.Component<AdminPanelSearchResultsPro
 
 	static propTypes = {
 		results: PropTypes.array,
-		updateResultsOnPrivsChange: PropTypes.func.isRequired,
-		user: PropTypes.object.isRequired
+		updateResultsOnPrivsChange: PropTypes.func.isRequired
 	};
 
 	static defaultProps = {
@@ -123,7 +121,6 @@ class AdminPanelSearchResults extends React.Component<AdminPanelSearchResultsPro
 					(
 						<div>
 							<PrivsEditModal
-								adminId={this.props.user.id}
 								handleCloseModal={this.onCloseModal}
 								show={this.state.showModal}
 								targetUser={this.state.selectedUser}

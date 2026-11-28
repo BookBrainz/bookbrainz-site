@@ -1,6 +1,7 @@
 /* eslint-disable sort-keys */
 
 import {createEditor, truncateEntities} from '../../../test-helpers/create-entities';
+import {AdminActionType} from '../../../../src/common/helpers/privileges-utils';
 import {app} from '../../../fixtures/server';
 import chai from 'chai';
 import chaiHttp from 'chai-http';
@@ -10,7 +11,7 @@ import orm from '../../../bookbrainz-data';
 
 chai.use(chaiHttp);
 const {expect} = chai;
-const {Editor} = orm;
+const {AdminLog, Editor} = orm;
 
 const adminId = 123456;
 const targetUserId = 1;
@@ -153,7 +154,6 @@ describe('Editor with Administrator priv', () => {
 		await createEditor(targetUserId, oldPrivs);
 		const note = 'testing';
 		const data = {
-			adminId,
 			newPrivs,
 			note,
 			oldPrivs,
@@ -167,6 +167,15 @@ describe('Editor with Administrator priv', () => {
 		expect(res.ok).to.be.true;
 		expect(res).to.have.status(200);
 		expect(latestPrivsOfTargetUser).to.be.equal(newPrivs);
+	});
+
+	it('should log the change under the logged in admin, whichever admin the body names', async () => {
+		await createEditor(targetUserId, oldPrivs);
+		const res = await agent.post('/editor/privs/edit/handler').send({adminId: 999, newPrivs, note: 'testing', oldPrivs, targetUserId});
+		expect(res).to.have.status(200);
+		const logs = await new AdminLog().fetchAll();
+		expect(logs.toJSON()).to.have.lengthOf(1);
+		expect(logs.toJSON()[0]).to.include({actionType: AdminActionType.CHANGE_PRIV, adminId, newPrivs, note: 'testing', oldPrivs, targetUserId});
 	});
 });
 
@@ -183,7 +192,6 @@ describe('Editor without Administrator priv', () => {
 		await createEditor(targetUserId, oldPrivs);
 		const note = 'testing';
 		const data = {
-			adminId,
 			newPrivs,
 			note,
 			oldPrivs,

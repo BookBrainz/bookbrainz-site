@@ -47,7 +47,6 @@ class PrivsEditModal extends React.Component {
 		}
 
 		const data = {
-			adminId: this.props.adminId,
 			newPrivs: privs,
 			note,
 			oldPrivs,
@@ -177,7 +176,6 @@ class PrivsEditModal extends React.Component {
 
 PrivsEditModal.displayName = 'PrivsEditModal';
 PrivsEditModal.propTypes = {
-	adminId: PropTypes.number.isRequired,
 	handleCloseModal: PropTypes.func.isRequired,
 	show: PropTypes.bool.isRequired,
 	targetUser: PropTypes.object.isRequired,
