@@ -126,7 +126,13 @@ async function getTop10Editors(orm) {
 					.limit(10))
 			.fetchAll();
 
-		const topEditors = topEditorsQuery.models.map((model) => model.attributes);
+		// The editor row holds the editor's OAuth tokens, so the page gets only what it shows
+		const topEditors = topEditorsQuery.models.map((model) => ({
+			createdAt: model.get('createdAt'),
+			id: model.get('id'),
+			name: model.get('name'),
+			totalRevisions: model.get('totalRevisions')
+		}));
 		return topEditors;
 	}
 	catch (error) {
