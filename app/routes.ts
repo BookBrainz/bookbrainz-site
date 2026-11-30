@@ -6,5 +6,12 @@ import {type RouteConfig, route} from '@react-router/dev/routes';
  * route matches.
  */
 export default [
+	route('about', 'routes/static/about.tsx'),
+	route('contribute', 'routes/static/contribute.tsx'),
+	route('develop', 'routes/static/develop.tsx'),
+	route('faq', 'routes/static/faq.tsx'),
+	route('help', 'routes/static/help.tsx'),
+	route('licensing', 'routes/static/licensing.tsx'),
+	route('privacy', 'routes/static/privacy.tsx'),
 	route('*', 'routes/errors/not-found.tsx')
 ] satisfies RouteConfig;

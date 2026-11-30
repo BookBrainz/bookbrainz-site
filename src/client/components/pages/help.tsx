@@ -19,7 +19,7 @@
 import {Col, ListGroup, Row} from 'react-bootstrap';
 import {Trans, useTranslation} from 'react-i18next';
 import React from 'react';
-import {genEntityIconHTMLElement} from '../../helpers/entity';
+import {genEntityIconHTMLElement} from '../../helpers/entity-icon';
 
 
 /**
@@ -139,7 +139,7 @@ function HelpPage(): JSX.Element {
 							</ul>
 						</ListGroup.Item>
 
-						<ListGroup.Item><b><a href="https://musicbrainz.org/doc/Style/Artist_Credits">{translate('common.authorCredits')}</a></b>{translate('staticPages.help.glossaryAuthorCreditsDesc')}</ListGroup.Item>
+						<ListGroup.Item><b><a href="https://musicbrainz.org/doc/Style/Artist_Credits">{translate('common.authorCredit_other')}</a></b>{translate('staticPages.help.glossaryAuthorCreditsDesc')}</ListGroup.Item>
 
 						<ListGroup.Item><b><a href="https://musicbrainz.org/doc/Disambiguation_Comment">{translate('staticPages.help.glossaryDisambiguation')}</a></b>{translate('staticPages.help.glossaryDisambiguationDesc')}
 							<br/>
