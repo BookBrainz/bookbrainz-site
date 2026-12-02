@@ -15,15 +15,13 @@ export const loader = siteErrors(async ({context, request}: Route.LoaderArgs) =>
 	const {searchParams} = new URL(request.url);
 	// A repeated parameter (?q=a&q=b) is joined with commas, as Express did when it turned the array into a string
 	const query = searchParams.getAll('q').join(',');
-	const type = searchParams.has('type') ? searchParams.getAll('type').join(',') : null;
+	const type = searchParams.getAll('type').join(',');
 	const size = intParam(searchParams, 'size', 20);
 	const from = intParam(searchParams, 'from', 0);
-	const {entityTypes, initialResults, nextEnabled, total} = await backend.search.getPage({from, query, size, type: type ?? ''});
-	return {entityTypes, from, initialResults, nextEnabled, query, resultsPerPage: size, total, type, user};
+	const {nextEnabled, results} = await backend.search.getPage({from, query, size, type});
+	return {from, nextEnabled, query, results, size, type, user: user ?? null};
 });
 
 export default function Search({loaderData}: Route.ComponentProps) {
-	const {type, user, ...props} = loaderData;
-	// The page treats a missing type differently from an empty one
-	return <SearchPage user={user} {...props} {...type === null ? {} : {type}}/>;
+	return <SearchPage {...loaderData}/>;
 }
