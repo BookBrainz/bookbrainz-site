@@ -4,6 +4,26 @@ export type SiteUser = {
 	privs: number
 };
 
+export type Gender = {
+	id: number,
+	name: string
+};
+
+export type EditorProfile = {
+	// Missing when the editor has not set one
+	area?: {id: number, name: string},
+	bio: string,
+	gender?: Gender,
+	id: number,
+	name: string,
+	titleUnlockId: number | null
+};
+
+export type TitleUnlock = {
+	id: number,
+	title: {title: string}
+};
+
 export type Alert = {
 	level: 'danger' | 'info' | 'success' | 'warning',
 	message: string

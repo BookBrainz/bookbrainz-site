@@ -25,12 +25,8 @@ import {useTranslation} from 'react-i18next';
 
 const {Alert, Button} = bootstrap;
 
-/**
- * Renders a page allowing the user to sign in to MusicBrainz to
- * continue the BookBrainz registration process.
- * @returns {ReactElement} an element containing the rendered output.
- */
-function RegistrationAuth() {
+// Asks the user to sign in to MusicBrainz to continue the registration
+export default function RegistrationAuth() {
 	const {t: translate} = useTranslation();
 
 	return (
@@ -58,7 +54,3 @@ function RegistrationAuth() {
 		</div>
 	);
 }
-
-RegistrationAuth.displayName = 'RegistrationForm';
-
-export default RegistrationAuth;

@@ -208,3 +208,26 @@ describe('Editor without Administrator priv', () => {
 		expect(latestPrivsOfTargetUser).to.be.equal(oldPrivs);
 	});
 });
+
+describe('GET /editor/edit', () => {
+	let agent;
+	let editor;
+	before(async () => {
+		editor = await createEditor(adminId);
+		await editor.save({metabrainzOauthAccessToken: 'secret-access-token'}, {patch: true});
+		agent = await chai.request.agent(app);
+		await agent.get('/cb');
+	});
+	after(async () => {
+		agent.close();
+		await truncateEntities();
+	});
+
+	it('should not send the OAuth token of the editor to the form', async () => {
+		const res = await agent.get('/editor/edit');
+		expect(res).to.have.status(200);
+		expect(res.text).to.include(editor.get('name'));
+		expect(res.text).to.not.include('metabrainzOauthAccessToken');
+		expect(res.text).to.not.include('secret-access-token');
+	});
+});
