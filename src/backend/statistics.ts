@@ -5,7 +5,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
 import {ENTITY_TYPES} from 'bookbrainz-data/lib/types/entity';
 import type {ORM} from 'bookbrainz-data';
-import type {_Editor} from '../types';
+import type {TopEditor} from '../types';
 import {snakeCase} from 'lodash';
 
 
@@ -76,12 +76,13 @@ async function getLast30DaysEntities(orm: ORM) {
  * @returns {Array<Object>} An array of objects, where each object contains the editor's information.
  * @throws {Error} If there is an error fetching the top 10 editors.
  */
-async function getTop10Editors(orm: ORM) {
+async function getTop10Editors(orm: ORM): Promise<TopEditor[]> {
 	try {
-		const topEditors = await new orm.Editor()
+		const topEditors: TopEditor[] = (await new orm.Editor()
 			.query((q) => q.orderBy('total_revisions', 'desc').limit(10))
-			.fetchAll();
-		return (topEditors.models as Array<{attributes: _Editor}>).map((model) => model.attributes);
+			.fetchAll()).toJSON();
+		// The editor row holds the editor's OAuth tokens, so the page gets only what it shows
+		return topEditors.map(({createdAt, id, name, totalRevisions}) => ({createdAt, id, name, totalRevisions}));
 	}
 	catch {
 		throw new Error('Error fetching top 10 editors');

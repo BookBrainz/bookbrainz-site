@@ -305,14 +305,15 @@ async function _fetchEntityModelsForESResults(orm:ORM, results:SearchHitsMetadat
 		if (entityStub.type === 'Editor') {
 			const editor = await new Editor({id: entityStub.id})
 				.fetch();
-
-			const editorJSON = editor.toJSON({omitPivot: true});
-			editorJSON.defaultAlias = {
-				name: editorJSON.name
+			const name = editor.get('name');
+			// The editor row holds the editor's OAuth tokens, so the results get only what they show
+			return {
+				defaultAlias: {name},
+				id: entityStub.id,
+				name,
+				privs: editor.get('privs'),
+				type: 'Editor'
 			};
-			editorJSON.type = 'Editor';
-			editorJSON.id = entityStub.id;
-			return editorJSON;
 		}
 		if (entityStub.type === 'Collection') {
 			const collection = await new UserCollection({id: entityStub.id})

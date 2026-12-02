@@ -24,8 +24,8 @@ import * as utilsHelper from '../../helpers/utils';
 import {type EntityIconType, genEntityIconHTMLElement} from '../../helpers/entity-icon';
 
 import React from 'react';
+import {type TopEditor} from '../../../types';
 import _ from 'lodash';
-import {type _Editor} from '../../../types';
 import {useTranslation} from 'react-i18next';
 
 
@@ -40,7 +40,7 @@ const {formatDate} = utilsHelper;
  */
 
 interface TopEditorsTableProps {
-	editors: Array<_Editor>,
+	editors: Array<TopEditor>,
 }
 
 function TopEditorsTable({editors}: TopEditorsTableProps) {
@@ -155,7 +155,7 @@ interface StatisticsPageProps{
 		modelName: EntityIconType,
 		}>,
 	last30DaysEntities: { [key: string]: string },
-	topEditors: Array<_Editor>,
+	topEditors: Array<TopEditor>,
 }
 
 function StatisticsPage({allEntities, last30DaysEntities, topEditors}: StatisticsPageProps): JSX.Element {
