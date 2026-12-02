@@ -27,6 +27,8 @@ export type _Editor = {
 	typeId: 1,
 };
 
+export type TopEditor = Pick<_Editor, 'createdAt' | 'id' | 'name' | 'totalRevisions'>;
+
 export type _Gender = {
 
 };

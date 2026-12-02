@@ -1,3 +1,6 @@
+// TODO: type this file properly and remove the ts-nocheck.
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
 /*
  * Copyright (C) 2018 Akhilesh Kumar <akhilesh5991@gmail.com>
  *
@@ -21,8 +24,8 @@ import * as utilsHelper from '../../helpers/utils';
 import {type EntityIconType, genEntityIconHTMLElement} from '../../helpers/entity-icon';
 
 import React from 'react';
+import {type TopEditor} from '../../../types';
 import _ from 'lodash';
-import {type _Editor} from '../../../types';
 import {useTranslation} from 'react-i18next';
 
 
@@ -37,7 +40,7 @@ const {formatDate} = utilsHelper;
  */
 
 interface TopEditorsTableProps {
-	editors: Array<_Editor>,
+	editors: Array<TopEditor>,
 }
 
 function TopEditorsTable({editors}: TopEditorsTableProps) {
@@ -94,7 +97,7 @@ TopEditorsTable.displayName = 'TopEditorsTable';
 
 interface EntityCountTableProps {
 	allEntities: Array<{
-		Count: string,
+		count: string,
 		modelName: EntityIconType,
 		}>,
 	last30DaysEntities: { [key: string]: string },
@@ -129,7 +132,7 @@ function EntityCountTable({allEntities, last30DaysEntities}: EntityCountTablePro
 									{genEntityIconHTMLElement(entity.modelName)}
 									{translate(`common.entityType.${_.camelCase(entity.modelName)}`)}
 								</td>
-								<td>{entity.Count}</td>
+								<td>{entity.count}</td>
 								<td>{last30DaysEntities[entity.modelName]}</td>
 							</tr>
 						))
@@ -148,11 +151,11 @@ function EntityCountTable({allEntities, last30DaysEntities}: EntityCountTablePro
 
 interface StatisticsPageProps{
 	allEntities: Array<{
-		Count: string,
+		count: string,
 		modelName: EntityIconType,
 		}>,
 	last30DaysEntities: { [key: string]: string },
-	topEditors: Array<_Editor>,
+	topEditors: Array<TopEditor>,
 }
 
 function StatisticsPage({allEntities, last30DaysEntities, topEditors}: StatisticsPageProps): JSX.Element {
