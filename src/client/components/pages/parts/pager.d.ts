@@ -23,17 +23,17 @@ export type PagerHandle = {
 	triggerSearch(from?: number, size?: number): void
 };
 
-export type PagerProps<Result> = {
+export type PagerProps<Results> = {
 	from?: number,
 	nextEnabled: boolean,
 	paginationUrl: string,
 	querySearchParams?: string,
 	ref?: Ref<PagerHandle>,
-	results?: Result[],
+	results?: Results,
 	searchParamsChangeCallback?: (searchParams: URLSearchParams) => void,
-	searchResultsCallback: (results: Result[]) => void,
+	searchResultsCallback: (results: Results) => void,
 	size?: number
 };
 
-declare function PagerElement<Result>(props: PagerProps<Result>): ReactElement | null;
+declare function PagerElement<Results>(props: PagerProps<Results>): ReactElement | null;
 export default PagerElement;

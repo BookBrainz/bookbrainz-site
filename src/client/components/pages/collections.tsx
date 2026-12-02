@@ -17,9 +17,12 @@
  */
 
 
+import type {EditorCollection, PublicCollection} from '../../../common/types/collection';
 import React, {useCallback, useState} from 'react';
 import CollectionsTable from './parts/collections-table';
+import type {EntityIconType} from '../../helpers/entity-icon';
 import PagerElement from './parts/pager';
+import type {SiteUser} from '../../../common/types/site';
 import {useTranslation} from 'react-i18next';
 
 
@@ -27,10 +30,10 @@ const PAGINATION_URL = './collections/collections';
 
 type Props = {
 	editor?: {id: number} | null,
-	entityTypes: string[],
+	entityTypes: EntityIconType[],
 	from?: number,
 	nextEnabled: boolean,
-	results?: unknown[],
+	results?: PublicCollection[] | EditorCollection[],
 	showIfOwnerOrCollaborator?: boolean,
 	showLastModified?: boolean,
 	showOwner?: boolean,
@@ -38,7 +41,7 @@ type Props = {
 	size?: number,
 	tableHeading?: string | null,
 	type?: string | null,
-	user?: Record<string, unknown> | null
+	user?: SiteUser | null
 };
 
 export default function CollectionsPage({
@@ -50,9 +53,9 @@ export default function CollectionsPage({
 	const [currentResults, setCurrentResults] = useState(results);
 	const [type, setType] = useState(initialType);
 
-	const handleTypeChange = useCallback((newType: string) => {
+	const handleTypeChange = useCallback((newType: string | null) => {
 		setQuerySearchParams(newType ? `type=${newType}` : '');
-		setType(newType);
+		setType(newType ?? '');
 	}, []);
 
 	const searchParamsChangeCallback = useCallback((searchParams: URLSearchParams) => {

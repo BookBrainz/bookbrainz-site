@@ -16,8 +16,7 @@ export const loader = siteErrors(async ({context, request}: Route.LoaderArgs) =>
 	const from = intParam(searchParams, 'from', 0);
 	const size = intParam(searchParams, 'size', 20);
 	const {nextEnabled, results} = await backend.revisions.getPage({from, size});
-	// The revisions table shows the editor of each revision: an option of this screen, not data from the backend
-	return {from, nextEnabled, results, showRevisionEditor: true, size};
+	return {from, nextEnabled, results, size};
 });
 
 export default function Revisions({loaderData}: Route.ComponentProps) {

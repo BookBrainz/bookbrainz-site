@@ -27,6 +27,7 @@ import {faCircle, faCommentDots, faComments, faEnvelope, faListUl, faSearch, faU
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {Link} from 'react-router';
 import React from 'react';
+import type {Revision} from '../../../common/types/revision';
 import RevisionsTable from './parts/revisions-table';
 
 
@@ -35,7 +36,7 @@ const {Alert, Button, Col, Container, Row} = bootstrap;
 type Props = {
 	disableSignUp?: boolean,
 	isLoggedIn: boolean,
-	recent: unknown[],
+	recent: Revision[],
 	showEntities?: boolean,
 	showRevisionEditor?: boolean
 };

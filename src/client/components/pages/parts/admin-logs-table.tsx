@@ -16,20 +16,20 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+import type {AdminLog} from '../../../../common/types/admin-log';
 import AdminLogStatement from './admin-log-statement';
-import PropTypes from 'prop-types';
 import React from 'react';
 import {Table} from 'react-bootstrap';
 import {formatDate} from '../../../helpers/utils';
 import {useTranslation} from 'react-i18next';
 
 
-function AdminLogsTable({results, tableHeading = null}) {
+export default function AdminLogsTable({results}: {results: AdminLog[]}) {
 	const {t: translate} = useTranslation();
 	return (
 		<div>
 			<div>
-				<h1 className="text-center">{tableHeading ?? translate('common.nav.adminLogs')}</h1>
+				<h1 className="text-center">{translate('common.nav.adminLogs')}</h1>
 			</div>
 			<hr className="thin"/>
 			{
@@ -41,8 +41,8 @@ function AdminLogsTable({results, tableHeading = null}) {
 					>
 						<thead>
 							<tr>
-								<th width="85%">{translate('common.action')}</th>
-								<th width="15%">{translate('common.date')}</th>
+								<th style={{width: '85%'}}>{translate('common.action')}</th>
+								<th style={{width: '15%'}}>{translate('common.date')}</th>
 							</tr>
 						</thead>
 
@@ -71,11 +71,3 @@ function AdminLogsTable({results, tableHeading = null}) {
 
 	);
 }
-
-AdminLogsTable.propTypes = {
-	results: PropTypes.array.isRequired,
-	tableHeading: PropTypes.node
-};
-AdminLogsTable.displayName = 'AdminLogsTable';
-
-export default AdminLogsTable;

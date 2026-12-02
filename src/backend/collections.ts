@@ -3,9 +3,10 @@
  * Replace the disables with proper ORM types.
  */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument */
+import {ENTITY_TYPES, type EntityTypeString} from 'bookbrainz-data/lib/types/entity';
 import {BadRequestError} from '../common/helpers/error';
-import {ENTITY_TYPES} from 'bookbrainz-data/lib/types/entity';
 import type {ORM} from 'bookbrainz-data';
+import type {PublicCollection} from '../common/types/collection';
 
 
 /**
@@ -18,7 +19,9 @@ import type {ORM} from 'bookbrainz-data';
  * @param {object} orm - the BookBrainz ORM, initialized during app setup
  * @returns {array} - orderedCollections
  */
-export async function getOrderedPublicCollections(from: number, size: number, entityType: string | null, orm: ORM) {
+export async function getOrderedPublicCollections(
+	from: number, size: number, entityType: EntityTypeString | null, orm: ORM
+): Promise<PublicCollection[]> {
 	const allCollections = await new orm.UserCollection()
 		.where((builder: {where: (column: string, value: unknown) => unknown}) => {
 			builder.where('public', true);
@@ -34,10 +37,12 @@ export async function getOrderedPublicCollections(from: number, size: number, en
 			withRelated: ['owner']
 		});
 
-	return (allCollections ? allCollections.toJSON() : []) as Array<Record<string, unknown>>;
+	const collections: PublicCollection[] = allCollections ? allCollections.toJSON() : [];
+	// The owner is an editor row, which holds the editor's OAuth tokens
+	return collections.map(({owner, ...collection}) => ({...collection, owner: {id: owner.id, name: owner.name}}));
 }
 
-export function checkCollectionType(type: string | null) {
+export function checkCollectionType(type: string | null): asserts type is EntityTypeString | null {
 	if (type !== null && !ENTITY_TYPES.some((entityType) => entityType === type)) {
 		throw new BadRequestError(`Type ${type} do not exist`);
 	}

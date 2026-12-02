@@ -22,15 +22,11 @@ import type {ORM} from 'bookbrainz-data';
 
 export type AdminLogDataT = {
 	actionType: AdminActionType,
-	admin?: any,
 	adminId: number,
-	id?: number,
 	newPrivs: number,
 	note: string,
 	oldPrivs: number,
-	targetUser?: any,
-	targetUserId: number,
-	time?: any
+	targetUserId: number
 };
 
 export async function createAdminLog(logData: AdminLogDataT, AdminLog: ORM['AdminLog'], transacting: any) {

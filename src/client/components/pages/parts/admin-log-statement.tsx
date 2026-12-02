@@ -15,28 +15,23 @@
  * with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
-import * as auth from '../helpers/auth';
-import {getIntFromQueryParams, parseQuery} from '../helpers/utils';
-import express from 'express';
-import {getOrderedAdminLogs} from '../../backend/admin';
+
+import type {AdminLog} from '../../../../common/types/admin-log';
+import React from 'react';
+import {constructAdminLogStatement} from '../../../helpers/adminLogs';
 
 
-const router = express.Router();
-
-// eslint-disable-next-line consistent-return
-router.get('/admin-logs', auth.isAuthenticated, async (req, res, next) => {
-	const {orm} = req.app.locals;
-	const query = parseQuery(req.url);
-	const size = getIntFromQueryParams(query, 'size', 20);
-	const from = getIntFromQueryParams(query, 'from');
-
-	try {
-		const orderedLogs = await getOrderedAdminLogs(from, size, orm);
-		res.json(orderedLogs);
-	}
-	catch (err) {
-		return next(err);
-	}
-});
-
-export default router;
+export default function AdminLogStatement({logData}: {logData: AdminLog}) {
+	const {note} = logData;
+	return (
+		<>
+			{constructAdminLogStatement(logData)}
+			{
+				note.length ?
+					<div className="small">
+						<strong>Note/Reason:&nbsp;</strong>{note}
+					</div> : null
+			}
+		</>
+	);
+}
