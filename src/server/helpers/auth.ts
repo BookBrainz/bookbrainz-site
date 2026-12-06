@@ -70,6 +70,21 @@ class MetaBrainzOAuth2Strategy extends OAuth2Strategy {
 	}
 }
 
+export const METABRAINZ_SCOPES = ['profile'];
+
+export type MetaBrainzToken = {
+	accessToken: string,
+	expiresIn?: number,
+	refreshToken: string
+};
+
+export function saveMetaBrainzToken(orm: ORM, editorId: number, token: MetaBrainzToken) {
+	const expires = token.expiresIn ? Math.floor(Date.now() / 1000) + token.expiresIn : null;
+	return orm.func.externalServiceOauth.saveOauthToken(
+		editorId, 'metabrainz', token.accessToken, token.refreshToken, expires, METABRAINZ_SCOPES, orm
+	);
+}
+
 async function _updateMetaBrainzUser(orm:ORM, bbUserJSON, mbUserJSON) {
 	const {Editor} = orm;
 	const bbUserId = _.get(bbUserJSON, 'id');
@@ -87,8 +102,6 @@ async function _updateMetaBrainzUser(orm:ORM, bbUserJSON, mbUserJSON) {
 	}
 	return fetchedEditor.save({
 		cachedMetabrainzName: mbUserJSON.name,
-		metabrainzOauthAccessToken: mbUserJSON.metabrainzOauthAccessToken,
-		metabrainzOauthRefreshToken: mbUserJSON.metabrainzOauthRefreshToken,
 		metabrainzUserId: mbUserJSON.sub
 	}, {patch: true});
 }
@@ -115,6 +128,26 @@ export async function deserializeEditor(orm: ORM, serializedUser) {
 	}
 
 	return editorJSON;
+}
+
+export function verifyMetaBrainzLogin(orm: ORM) {
+	return async (
+		req: any, accessToken: string, refreshToken: string, params, profile, done: OAuth2Strategy.VerifyCallback
+	) => {
+		const token: MetaBrainzToken = {accessToken, expiresIn: params?.expires_in, refreshToken};
+		try {
+			const updatedUser = await _updateMetaBrainzUser(orm, req.user, profile);
+			if (!updatedUser) {
+				req.session.mbToken = token;
+				return done(null, false, profile);
+			}
+			await saveMetaBrainzToken(orm, updatedUser.id, token);
+			return done(null, updatedUser.toJSON());
+		}
+		catch (err) {
+			return done(err, false, profile);
+		}
+	};
 }
 
 export function init(app) {
@@ -147,29 +180,10 @@ export function init(app) {
 				clientID,
 				clientSecret,
 				passReqToCallback: true,
-				scope: 'profile',
+				scope: METABRAINZ_SCOPES,
 				tokenURL: `${oAuthBaseURL}/token`
 			};
-			strategy = new MetaBrainzOAuth2Strategy(
-				options,
-				async (req: any, accessToken:string, refreshToken:string, profile, done:OAuth2Strategy.VerifyCallback) => {
-					const mbProfile = {
-						...profile,
-						metabrainzOauthAccessToken: accessToken,
-						metabrainzOauthRefreshToken: refreshToken
-					};
-					try {
-						const updatedUser = await _updateMetaBrainzUser(orm, req.user, mbProfile);
-						if (!updatedUser) {
-							return done(null, false, mbProfile);
-						}
-						return done(null, updatedUser.toJSON());
-					}
-					catch (err) {
-						return done(err, false, mbProfile);
-					}
-				}
-			);
+			strategy = new MetaBrainzOAuth2Strategy(options, verifyMetaBrainzLogin(orm));
 		}
 		passport.use(strategy);
 

@@ -20,10 +20,14 @@ function clearEditorByID(trx, editorID) {
 			bio: '',
 			cached_metabrainz_name: DELETED_EDITOR_CACHED_METABRAINZ_NAME,
 			gender_id: null,
-			metabrainz_oauth_access_token: null,
-			metabrainz_oauth_refresh_token: null,
 			name: `Deleted Editor #${editorID}`
 		});
+}
+
+function deleteOauthTokensByEditorID(trx, editorID) {
+	return trx('bookbrainz.external_service_oauth')
+		.where({editor_id: editorID})
+		.del();
 }
 
 function clearEditorLanguagesByEditorID(trx, editorID) {
@@ -43,6 +47,7 @@ export async function deleteEditorByMetaBrainzID(orm: ORM, metabrainzUserID: num
 		// Also clear bio, gender, area and languages
 		await clearEditorByID(trx, editor.id);
 		await clearEditorLanguagesByEditorID(trx, editor.id);
+		await deleteOauthTokensByEditorID(trx, editor.id);
 		return true;
 	});
 }

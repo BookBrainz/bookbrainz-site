@@ -25,7 +25,6 @@ import orm from '../../../bookbrainz-data';
 
 chai.use(chaiHttp);
 const {expect} = chai;
-const {Editor} = orm;
 
 describe('GET /statistics', () => {
 	const accessToken = 'secret-access-token';
@@ -35,9 +34,8 @@ describe('GET /statistics', () => {
 	before(async () => {
 		const editor = await createEditor();
 		editorName = editor.get('name');
-		await new Editor({id: editor.get('id')}).save(
-			{metabrainzOauthAccessToken: accessToken, metabrainzOauthRefreshToken: refreshToken},
-			{patch: true}
+		await orm.func.externalServiceOauth.saveOauthToken(
+			editor.get('id'), 'metabrainz', accessToken, refreshToken, 0, ['profile'], orm
 		);
 	});
 
