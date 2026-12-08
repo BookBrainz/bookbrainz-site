@@ -54,7 +54,7 @@ class Layout extends React.Component {
 		this.handleDropdownClick = this.handleDropdownClick.bind(this);
 		this.handleMouseDown = this.handleMouseDown.bind(this);
 		const i18nConfig = props.i18n || {locale: 'en', resources: {}};
-		this.i18n = createI18n(i18nConfig.locale, i18nConfig.resources);
+		this.i18n = createI18n(i18nConfig.locale, i18nConfig.resources, i18nConfig.availableLocales);
 	}
 
 	handleMouseDown(event) {
