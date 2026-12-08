@@ -19,7 +19,6 @@
 import type {Request} from 'express';
 import config from '../../common/helpers/config';
 import fs from 'fs';
-import {languages} from '../../common/i18n/languages';
 import log from 'log';
 import path from 'path';
 
@@ -55,17 +54,31 @@ function readTranslation(locale: string): Promise<Record<string, unknown> | null
 	return promise;
 }
 
+// Validate the language tag before using the configured spelling as a catalog directory.
+function isLocaleIdentifier(locale: unknown): locale is string {
+	if (typeof locale !== 'string') {
+		return false;
+	}
+	try {
+		Intl.getCanonicalLocales(locale.replace(/_/g, '-'));
+		return true;
+	}
+	catch {
+		return false;
+	}
+}
+
 export async function resolveConfiguredLocales(configured: unknown = ['en']): Promise<string[]> {
 	if (!Array.isArray(configured)) {
 		log.warning('Ignoring invalid i18n.activeLocales: expected an array of locale identifiers');
 	}
 	const locales = new Set<string>(['en']);
 	for (const locale of Array.isArray(configured) ? configured : []) {
-		if (typeof locale === 'string' && languages.some(language => language.locale === locale)) {
+		if (isLocaleIdentifier(locale)) {
 			locales.add(locale);
 		}
 		else {
-			log.warning('Ignoring unknown i18n.activeLocales entry: %s', JSON.stringify(locale));
+			log.warning('Ignoring invalid i18n.activeLocales entry: %s', JSON.stringify(locale));
 		}
 	}
 	const available = await Promise.all([...locales].map(async locale => {
