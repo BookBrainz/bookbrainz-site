@@ -19,6 +19,7 @@
 import chai from 'chai';
 import {createI18n} from '../../../src/common/i18n/i18n';
 import {createInstance} from 'i18next';
+import {resolveActiveLocale} from '../../../src/common/i18n/languages';
 
 
 const {expect} = chai;
@@ -31,9 +32,32 @@ describe('createI18n', () => {
 		expect(i18n.language).to.equal('en');
 	});
 
-	it('should use the specified locale', () => {
+	it('should reject inactive locales even with pre-loaded resources', () => {
 		const i18n = createI18n('fr', {fr: {translation: {common: {test: {key: 'Bonjour'}}}}});
-		expect(i18n.language).to.equal('fr');
+		expect(i18n.language).to.equal('en');
+		expect(i18n.t('common.test.key')).to.equal('common.test.key');
+	});
+
+	it('should keep inactive resources out of runtime language changes', async () => {
+		const i18n = createI18n('en', {
+			en: {translation: {greeting: 'Hello'}},
+			fr: {translation: {greeting: 'Bonjour'}}
+		});
+		await i18n.changeLanguage('fr');
+		expect(i18n.t('greeting')).to.equal('Hello');
+		expect(i18n.languages).not.to.include('fr');
+	});
+
+	it('uses enabled French and English fallback from the same resources', () => {
+		const resources = {
+			en: {translation: {fallback: 'Fallback', greeting: 'Hello'}},
+			fr: {translation: {greeting: 'Bonjour'}}
+		};
+		const enabled = createI18n('fr', resources, ['en', 'fr']);
+		const disabled = createI18n('fr', resources, ['en']);
+		expect(enabled.t('greeting')).to.equal('Bonjour');
+		expect(enabled.t('fallback')).to.equal('Fallback');
+		expect(disabled.t('greeting')).to.equal('Hello');
 	});
 
 	it('should use pre-loaded resources for translation', () => {
@@ -82,5 +106,22 @@ describe('createI18n', () => {
 		// Verify our createI18n behaves synchronously
 		const i18n = createI18n('en', {en: {translation: {common: {sync: {test: 'Works'}}}}});
 		expect(i18n.t('common.sync.test')).to.equal('Works');
+	});
+});
+
+
+describe('Active locale resolution', () => {
+	it('prefers exact matches and otherwise resolves active parents', () => {
+		expect(resolveActiveLocale('pt-BR', ['en', 'pt'])).to.equal('pt');
+		expect(resolveActiveLocale('pt-BR', ['pt', 'pt-BR'])).to.equal('pt-BR');
+		expect(resolveActiveLocale('PT-br', ['pt-BR'])).to.equal('pt-BR');
+		expect(resolveActiveLocale('zh-Hant-TW', ['zh', 'zh-Hant'])).to.equal('zh-Hant');
+		expect(resolveActiveLocale('pt-BR', ['en'])).to.be.undefined;
+	});
+
+	it('initializes with the active parent catalog', () => {
+		const i18n = createI18n('pt-BR', {pt: {translation: {greeting: 'Olá'}}}, ['en', 'pt']);
+		expect(i18n.language).to.equal('pt');
+		expect(i18n.t('greeting')).to.equal('Olá');
 	});
 });
