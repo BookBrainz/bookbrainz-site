@@ -1,5 +1,5 @@
+import {Nav, NavDropdown} from 'react-bootstrap';
 import React, {useCallback} from 'react';
-import {Dropdown} from 'react-bootstrap';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faGlobe} from '@fortawesome/free-solid-svg-icons';
 import {useTranslation} from 'react-i18next';
@@ -26,29 +26,34 @@ export default function LanguageSelect({availableLocales = ['en']}: {availableLo
 		window.location.reload();
 	}, [i18n.language, availableLocales]);
 
+	const title = (
+		<span>
+			<FontAwesomeIcon aria-hidden="true" icon={faGlobe}/>
+			{' '}
+			<span className="sr-only">{`${translate('pages.entity.language')}: `}</span>
+			<span lang={i18n.language.replace(/_/g, '-')}>{languageName(i18n.language)}</span>
+		</span>
+	);
+
 	return (
-		<Dropdown className="my-2 mx-lg-2" onSelect={changeLanguage}>
-			<Dropdown.Toggle
-				aria-label={`${translate('pages.entity.language')}: ${languageName(i18n.language)}`}
+		<Nav>
+			<NavDropdown
+				alignRight
 				id="language-select"
-				size="sm"
-				variant="outline-secondary"
+				title={title}
+				onSelect={changeLanguage}
 			>
-				<FontAwesomeIcon aria-hidden="true" className="mr-2" icon={faGlobe}/>
-				<span lang={i18n.language.replace(/_/g, '-')}>{languageName(i18n.language)}</span>
-			</Dropdown.Toggle>
-			<Dropdown.Menu>
 				{availableLocales.map(locale => (
-					<Dropdown.Item
+					<NavDropdown.Item
 						active={locale === i18n.language}
 						eventKey={locale}
 						key={locale}
 						lang={locale.replace(/_/g, '-')}
 					>
 						{languageName(locale)}
-					</Dropdown.Item>
+					</NavDropdown.Item>
 				))}
-			</Dropdown.Menu>
-		</Dropdown>
+			</NavDropdown>
+		</Nav>
 	);
 }
