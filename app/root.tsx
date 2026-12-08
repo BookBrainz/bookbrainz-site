@@ -46,8 +46,9 @@ export function meta() {
 }
 
 export function Layout({children}: {children: React.ReactNode}) {
+	const site = useRouteLoaderData<typeof loader>('root');
 	return (
-		<html lang="en">
+		<html lang={site?.i18n.locale || 'en'}>
 			<head>
 				<meta charSet="utf-8"/>
 				<meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
