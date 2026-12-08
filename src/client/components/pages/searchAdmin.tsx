@@ -97,6 +97,12 @@ export default function SearchAdminPage() {
 							size="2x"
 						/>
 					</Button>
+					<Button onClick={() => { indexEntity('Editor'); }}>
+						<FontAwesomeIcon
+							icon={ENTITY_TYPE_ICONS.Editor}
+							size="2x"
+						/>
+					</Button>
 					<Button size="lg" variant="warning" onClick={() => { indexEntity(); }}>
 						<FontAwesomeIcon
 							icon={faListCheck}
