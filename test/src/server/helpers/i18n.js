@@ -32,9 +32,17 @@ describe('Configured UI languages', () => {
 		});
 	});
 
-	it('ignores unknown entries without reading their paths or disabling valid languages', async () => {
-		expect(await resolveConfiguredLocales(['typo', 'fr', '../fr', 42])).to.deep.equal(['en', 'fr']);
+	it('ignores invalid identifiers without reading their paths or disabling valid languages', async () => {
+		expect(await resolveConfiguredLocales(['en/../../fr', 'fr', '../fr', '/fr', 'fr\\en', '', 42])).to.deep.equal(['en', 'fr']);
 		expect(read.args).to.deep.equal([[englishCatalog, 'utf8'], [frenchCatalog, 'utf8']]);
+	});
+
+	it('accepts new configured locales with catalogs without source-code registration', async () => {
+		const locales = ['es', 'pt-BR', 'zh-Hant', 'pt_BR'];
+		for (const locale of locales) {
+			read.withArgs(path.join(process.cwd(), 'public', 'locales', locale, 'translation.json'), 'utf8').resolves('{}');
+		}
+		expect(await resolveConfiguredLocales(locales)).to.deep.equal(['en', ...locales]);
 	});
 
 	it('skips missing configured catalogs', async () => {
