@@ -20,11 +20,12 @@ import HttpBackend from 'i18next-http-backend';
 import LangDetector from 'i18next-browser-languagedetector';
 import {createInstance} from 'i18next';
 import {initReactI18next} from 'react-i18next';
+import {resolveActiveLocale} from './languages';
 
 
 const isServer = typeof window === 'undefined';
 
-export function createI18n(locale = 'en', resources?) {
+export function createI18n(locale = 'en', resources?, availableLocales: string[] = ['en']) {
 	const instance = createInstance();
 	instance.use(initReactI18next);
 
@@ -44,10 +45,11 @@ export function createI18n(locale = 'en', resources?) {
 		// React escapes rendered text, so i18next must not escape it first.
 		interpolation: {escapeValue: false},
 		keySeparator: '.',
-		lng: locale,
+		lng: resolveActiveLocale(locale, availableLocales) ?? 'en',
 		ns: ['translation'],
 		nsSeparator: false,
 		returnEmptyString: false,
+		supportedLngs: availableLocales,
 		...hasResources ? {resources} : {backend: {loadPath: '/locales/{{lng}}/translation.json'}}
 	});
 

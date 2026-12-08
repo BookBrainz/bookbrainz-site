@@ -39,6 +39,7 @@ import config from '../common/helpers/config';
 import {createRouterBridge} from './helpers/router-build';
 import express from 'express';
 import favicon from 'serve-favicon';
+import {getAvailableLocales} from './helpers/i18n';
 import {i18nMiddleware} from './helpers/middleware';
 import initInflux from './influx';
 import log from 'log';
@@ -67,6 +68,7 @@ const rootDir = path.join(__dirname, '../../');
  * Tests pass a shared `orm`.
  */
 export async function createApp({orm: sharedOrm} = {}) {
+	await getAvailableLocales();
 	const app = express();
 	const ownsOrm = !sharedOrm;
 	const orm = sharedOrm || BookBrainzData(config.database);
