@@ -1,4 +1,7 @@
 {
+	"i18n": {
+		"activeLocales": ["en"]
+	},
 	"site": {
 		"proxyTrust": true,
 		"log": "debug",

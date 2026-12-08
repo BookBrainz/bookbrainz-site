@@ -17,49 +17,78 @@
  */
 
 import type {Request} from 'express';
+import config from '../../common/helpers/config';
 import fs from 'fs';
+import {languages} from '../../common/i18n/languages';
 import log from 'log';
 import path from 'path';
 
 
 // Production catalogs are deployed with the app; restart to load changes.
 // Cache pending reads too, so concurrent requests share the same disk work.
+const translationPromises = new Map<string, Promise<Record<string, unknown> | null>>();
+
+// Configuration is read once per process. Filter unavailable catalogs before serving requests.
 let availableLocalesPromise: Promise<string[]> | null = null;
-const translationPromises = new Map<string, Promise<Record<string, unknown>>>();
 
-export function getAvailableLocales(): Promise<string[]> {
-	const cacheEnabled = process.env.NODE_ENV === 'production';
-	if (cacheEnabled && availableLocalesPromise) {
-		return availableLocalesPromise;
-	}
-	const promise = fs.promises.readdir(path.join(process.cwd(), 'public', 'locales'), {withFileTypes: true})
-		.then(entries => entries.filter(entry => entry.isDirectory()).map(entry => entry.name))
-		.catch(err => {
-			availableLocalesPromise = null;
-			log.debug('Could not read public/locales, defaulting to en: %s', err.message);
-			return ['en'];
-		});
-	if (cacheEnabled) {
-		availableLocalesPromise = promise;
-	}
-	return promise;
-}
-
-export function loadTranslation(locale: string): Promise<Record<string, unknown>> {
+function readTranslation(locale: string): Promise<Record<string, unknown> | null> {
 	const cacheEnabled = process.env.NODE_ENV === 'production';
 	if (cacheEnabled && translationPromises.has(locale)) {
 		return translationPromises.get(locale);
 	}
 	const promise = fs.promises.readFile(path.join(process.cwd(), 'public', 'locales', locale, 'translation.json'), 'utf8')
-		.then(contents => JSON.parse(contents))
-		.catch(() => {
+		.then(contents => {
+			const catalog = JSON.parse(contents);
+			if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
+				throw new Error('Expected a translation object');
+			}
+			return catalog;
+		})
+		.catch(error => {
 			translationPromises.delete(locale);
-			return {};
+			log.warning('Could not load configured translation catalog %s: %s', locale, error.message);
+			return null;
 		});
 	if (cacheEnabled) {
 		translationPromises.set(locale, promise);
 	}
 	return promise;
+}
+
+export async function resolveConfiguredLocales(configured: unknown = ['en']): Promise<string[]> {
+	if (!Array.isArray(configured)) {
+		log.warning('Ignoring invalid i18n.activeLocales: expected an array of locale identifiers');
+	}
+	const locales = new Set<string>(['en']);
+	for (const locale of Array.isArray(configured) ? configured : []) {
+		if (typeof locale === 'string' && languages.some(language => language.locale === locale)) {
+			locales.add(locale);
+		}
+		else {
+			log.warning('Ignoring unknown i18n.activeLocales entry: %s', JSON.stringify(locale));
+		}
+	}
+	const available = await Promise.all([...locales].map(async locale => {
+		const catalog = await readTranslation(locale);
+		// English remains the fallback even if its catalog is unavailable.
+		return catalog !== null || locale === 'en' ? locale : null;
+	}));
+	return available.filter((locale): locale is string => locale !== null);
+}
+
+export function getAvailableLocales(): Promise<string[]> {
+	if (!availableLocalesPromise) {
+		availableLocalesPromise = resolveConfiguredLocales(config.i18n?.activeLocales);
+	}
+	return availableLocalesPromise.then(locales => [...locales]);
+}
+
+export async function loadTranslation(locale: string): Promise<Record<string, unknown>> {
+	const availableLocales = await getAvailableLocales();
+	if (!availableLocales.includes(locale)) {
+		return {};
+	}
+	return await readTranslation(locale) ?? {};
 }
 
 
