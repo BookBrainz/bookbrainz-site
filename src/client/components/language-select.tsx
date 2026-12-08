@@ -1,6 +1,7 @@
 import React, {useCallback} from 'react';
-import {Form} from 'react-bootstrap';
-import {languages} from '../../common/i18n/languages';
+import {Dropdown} from 'react-bootstrap';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faGlobe} from '@fortawesome/free-solid-svg-icons';
 import {useTranslation} from 'react-i18next';
 
 
@@ -15,33 +16,39 @@ function languageName(locale: string) {
 }
 
 export default function LanguageSelect({availableLocales = ['en']}: {availableLocales?: string[]}) {
-	const selectableLanguages = languages.filter(language => availableLocales.includes(language.locale));
 	const {i18n, t: translate} = useTranslation();
-	const changeLanguage = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-		const locale = event.target.value;
-		if (locale === i18n.language || !selectableLanguages.some(language => language.locale === locale)) {
+	const changeLanguage = useCallback((locale: string | null) => {
+		if (!locale || locale === i18n.language || !availableLocales.includes(locale)) {
 			return;
 		}
 		const secure = window.location.protocol === 'https:' ? '; Secure' : '';
 		document.cookie = `bb_lang=${encodeURIComponent(locale)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
 		window.location.reload();
-	}, [i18n.language, selectableLanguages]);
+	}, [i18n.language, availableLocales]);
 
 	return (
-		<Form.Control
-			aria-label={translate('pages.entity.language')}
-			as="select"
-			className="w-auto my-2 mx-lg-2"
-			id="language-select"
-			size="sm"
-			value={i18n.language}
-			onChange={changeLanguage}
-		>
-			{selectableLanguages.map(({flag, locale}) => (
-				<option key={locale} lang={locale.replace(/_/g, '-')} value={locale}>
-					{flag ? `${flag} ` : ''}{languageName(locale)}
-				</option>
-			))}
-		</Form.Control>
+		<Dropdown className="my-2 mx-lg-2" onSelect={changeLanguage}>
+			<Dropdown.Toggle
+				aria-label={`${translate('pages.entity.language')}: ${languageName(i18n.language)}`}
+				id="language-select"
+				size="sm"
+				variant="outline-secondary"
+			>
+				<FontAwesomeIcon aria-hidden="true" className="mr-2" icon={faGlobe}/>
+				<span lang={i18n.language.replace(/_/g, '-')}>{languageName(i18n.language)}</span>
+			</Dropdown.Toggle>
+			<Dropdown.Menu>
+				{availableLocales.map(locale => (
+					<Dropdown.Item
+						active={locale === i18n.language}
+						eventKey={locale}
+						key={locale}
+						lang={locale.replace(/_/g, '-')}
+					>
+						{languageName(locale)}
+					</Dropdown.Item>
+				))}
+			</Dropdown.Menu>
+		</Dropdown>
 	);
 }
