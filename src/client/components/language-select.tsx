@@ -8,7 +8,8 @@ import {useTranslation} from 'react-i18next';
 function languageName(locale: string) {
 	try {
 		const languageTag = locale.replace(/_/g, '-');
-		return new Intl.DisplayNames([languageTag], {type: 'language'}).of(languageTag);
+		const name = new Intl.DisplayNames([languageTag], {type: 'language'}).of(languageTag) || locale;
+		return name.charAt(0).toLocaleUpperCase(languageTag) + name.slice(1);
 	}
 	catch {
 		return locale;
