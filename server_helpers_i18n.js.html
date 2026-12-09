@@ -41,15 +41,19 @@
         <article>
             <pre class="prettyprint source linenums"><code>"use strict";
 
+require("core-js/modules/es.symbol.js");
+require("core-js/modules/es.symbol.description.js");
+require("core-js/modules/es.symbol.iterator.js");
 require("core-js/modules/es.symbol.replace.js");
+require("core-js/modules/es.array.from.js");
 require("core-js/modules/es.array.reduce.js");
 require("core-js/modules/es.array.slice.js");
+require("core-js/modules/es.function.name.js");
 require("core-js/modules/es.regexp.constructor.js");
 require("core-js/modules/es.regexp.to-string.js");
-require("core-js/modules/es.string.replace.js");
 require("core-js/modules/es.weak-map.js");
 var _interopRequireDefault = require("@babel/runtime/helpers/interopRequireDefault");
-var _typeof = require("@babel/runtime/helpers/typeof");
+var _typeof3 = require("@babel/runtime/helpers/typeof");
 Object.defineProperty(exports, "__esModule", {
   value: true
 });
@@ -57,26 +61,40 @@ exports.getAcceptedLanguageCodes = getAcceptedLanguageCodes;
 exports.getAvailableLocales = getAvailableLocales;
 exports.loadTranslation = loadTranslation;
 exports.parseAcceptLanguage = parseAcceptLanguage;
+exports.resolveConfiguredLocales = resolveConfiguredLocales;
+var _regenerator = _interopRequireDefault(require("@babel/runtime/regenerator"));
 var _inherits2 = _interopRequireDefault(require("@babel/runtime/helpers/inherits"));
 var _setPrototypeOf2 = _interopRequireDefault(require("@babel/runtime/helpers/setPrototypeOf"));
+var _toConsumableArray2 = _interopRequireDefault(require("@babel/runtime/helpers/toConsumableArray"));
+var _asyncToGenerator2 = _interopRequireDefault(require("@babel/runtime/helpers/asyncToGenerator"));
+var _typeof2 = _interopRequireDefault(require("@babel/runtime/helpers/typeof"));
 require("core-js/modules/es.array.filter.js");
+require("core-js/modules/es.array.includes.js");
 require("core-js/modules/es.array.iterator.js");
 require("core-js/modules/es.array.join.js");
 require("core-js/modules/es.array.map.js");
 require("core-js/modules/es.array.sort.js");
-require("core-js/modules/es.function.name.js");
+require("core-js/modules/es.date.to-json.js");
 require("core-js/modules/es.map.js");
 require("core-js/modules/es.object.keys.js");
 require("core-js/modules/es.object.to-string.js");
 require("core-js/modules/es.parse-float.js");
+require("core-js/modules/es.promise.js");
 require("core-js/modules/es.regexp.exec.js");
+require("core-js/modules/es.set.js");
+require("core-js/modules/es.string.includes.js");
 require("core-js/modules/es.string.iterator.js");
 require("core-js/modules/es.string.match.js");
+require("core-js/modules/es.string.replace.js");
 require("core-js/modules/web.dom-collections.iterator.js");
+var _config = _interopRequireDefault(require("../../common/helpers/config"));
 var _fs = _interopRequireDefault(require("fs"));
 var _log = _interopRequireDefault(require("log"));
 var _path = _interopRequireDefault(require("path"));
-function _wrapRegExp() { _wrapRegExp = function _wrapRegExp(e, r) { return new BabelRegExp(e, void 0, r); }; var e = RegExp.prototype, r = new WeakMap(); function BabelRegExp(e, t, p) { var o = RegExp(e, t); return r.set(o, p || r.get(e)), (0, _setPrototypeOf2.default)(o, BabelRegExp.prototype); } function buildGroups(e, t) { var p = r.get(t); return Object.keys(p).reduce(function (r, t) { var o = p[t]; if ("number" == typeof o) r[t] = e[o];else { for (var i = 0; void 0 === e[o[i]] &amp;&amp; i + 1 &lt; o.length;) i++; r[t] = e[o[i]]; } return r; }, Object.create(null)); } return (0, _inherits2.default)(BabelRegExp, RegExp), BabelRegExp.prototype.exec = function (r) { var t = e.exec.call(this, r); if (t) { t.groups = buildGroups(t, this); var p = t.indices; p &amp;&amp; (p.groups = buildGroups(p, this)); } return t; }, BabelRegExp.prototype[Symbol.replace] = function (t, p) { if ("string" == typeof p) { var o = r.get(this); return e[Symbol.replace].call(this, t, p.replace(/\$&lt;([^>]+)(>|$)/g, function (e, r, t) { if ("" === t) return e; var p = o[r]; return Array.isArray(p) ? "$" + p.join("$") : "number" == typeof p ? "$" + p : ""; })); } if ("function" == typeof p) { var i = this; return e[Symbol.replace].call(this, t, function () { var e = arguments; return "object" != _typeof(e[e.length - 1]) &amp;&amp; (e = [].slice.call(e)).push(buildGroups(e, i)), p.apply(this, e); }); } return e[Symbol.replace].call(this, t, p); }, _wrapRegExp.apply(this, arguments); } /*
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol &amp;&amp; r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e &amp;&amp; r &amp;&amp; "number" == typeof r.length) { t &amp;&amp; (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t.return || t.return(); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t &amp;&amp; r.constructor &amp;&amp; (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) &amp;&amp; (a = r.length); for (var e = 0, n = Array(a); e &lt; a; e++) n[e] = r[e]; return n; }
+function _wrapRegExp() { _wrapRegExp = function _wrapRegExp(e, r) { return new BabelRegExp(e, void 0, r); }; var e = RegExp.prototype, r = new WeakMap(); function BabelRegExp(e, t, p) { var o = RegExp(e, t); return r.set(o, p || r.get(e)), (0, _setPrototypeOf2.default)(o, BabelRegExp.prototype); } function buildGroups(e, t) { var p = r.get(t); return Object.keys(p).reduce(function (r, t) { var o = p[t]; if ("number" == typeof o) r[t] = e[o];else { for (var i = 0; void 0 === e[o[i]] &amp;&amp; i + 1 &lt; o.length;) i++; r[t] = e[o[i]]; } return r; }, Object.create(null)); } return (0, _inherits2.default)(BabelRegExp, RegExp), BabelRegExp.prototype.exec = function (r) { var t = e.exec.call(this, r); if (t) { t.groups = buildGroups(t, this); var p = t.indices; p &amp;&amp; (p.groups = buildGroups(p, this)); } return t; }, BabelRegExp.prototype[Symbol.replace] = function (t, p) { if ("string" == typeof p) { var o = r.get(this); return e[Symbol.replace].call(this, t, p.replace(/\$&lt;([^>]+)(>|$)/g, function (e, r, t) { if ("" === t) return e; var p = o[r]; return Array.isArray(p) ? "$" + p.join("$") : "number" == typeof p ? "$" + p : ""; })); } if ("function" == typeof p) { var i = this; return e[Symbol.replace].call(this, t, function () { var e = arguments; return "object" != _typeof3(e[e.length - 1]) &amp;&amp; (e = [].slice.call(e)).push(buildGroups(e, i)), p.apply(this, e); }); } return e[Symbol.replace].call(this, t, p); }, _wrapRegExp.apply(this, arguments); } /*
  * Copyright (C) 2023  David Kellner
  *
  * This program is free software; you can redistribute it and/or modify
@@ -95,46 +113,172 @@ function _wrapRegExp() { _wrapRegExp = function _wrapRegExp(e, r) { return new B
  */
 // Production catalogs are deployed with the app; restart to load changes.
 // Cache pending reads too, so concurrent requests share the same disk work.
-var availableLocalesPromise = null;
 var translationPromises = new Map();
-function getAvailableLocales() {
-  var cacheEnabled = process.env.NODE_ENV === 'production';
-  if (cacheEnabled &amp;&amp; availableLocalesPromise) {
-    return availableLocalesPromise;
-  }
-  var promise = _fs.default.promises.readdir(_path.default.join(process.cwd(), 'public', 'locales'), {
-    withFileTypes: true
-  }).then(function (entries) {
-    return entries.filter(function (entry) {
-      return entry.isDirectory();
-    }).map(function (entry) {
-      return entry.name;
-    });
-  }).catch(function (err) {
-    availableLocalesPromise = null;
-    _log.default.debug('Could not read public/locales, defaulting to en: %s', err.message);
-    return ['en'];
-  });
-  if (cacheEnabled) {
-    availableLocalesPromise = promise;
-  }
-  return promise;
-}
-function loadTranslation(locale) {
+
+// Configuration is read once per process. Filter unavailable catalogs before serving requests.
+var availableLocalesPromise = null;
+function readTranslation(locale) {
   var cacheEnabled = process.env.NODE_ENV === 'production';
   if (cacheEnabled &amp;&amp; translationPromises.has(locale)) {
     return translationPromises.get(locale);
   }
   var promise = _fs.default.promises.readFile(_path.default.join(process.cwd(), 'public', 'locales', locale, 'translation.json'), 'utf8').then(function (contents) {
-    return JSON.parse(contents);
-  }).catch(function () {
+    var catalog = JSON.parse(contents);
+    if (!catalog || (0, _typeof2.default)(catalog) !== 'object' || Array.isArray(catalog)) {
+      throw new Error('Expected a translation object');
+    }
+    return catalog;
+  }).catch(function (error) {
     translationPromises.delete(locale);
-    return {};
+    _log.default.warning('Could not load configured translation catalog %s: %s', locale, error.message);
+    return null;
   });
   if (cacheEnabled) {
     translationPromises.set(locale, promise);
   }
   return promise;
+}
+
+// Validate the language tag before using the configured spelling as a catalog directory.
+function isLocaleIdentifier(locale) {
+  if (typeof locale !== 'string') {
+    return false;
+  }
+  try {
+    Intl.getCanonicalLocales(locale.replace(/_/g, '-'));
+    return true;
+  } catch (_unused) {
+    return false;
+  }
+}
+function resolveConfiguredLocales() {
+  return _resolveConfiguredLocales.apply(this, arguments);
+}
+function _resolveConfiguredLocales() {
+  _resolveConfiguredLocales = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee2() {
+    var configured,
+      locales,
+      _iterator,
+      _step,
+      locale,
+      available,
+      _args2 = arguments;
+    return _regenerator.default.wrap(function (_context2) {
+      while (1) switch (_context2.prev = _context2.next) {
+        case 0:
+          configured = _args2.length > 0 &amp;&amp; _args2[0] !== undefined ? _args2[0] : ['en'];
+          if (!Array.isArray(configured)) {
+            _log.default.warning('Ignoring invalid i18n.activeLocales: expected an array of locale identifiers');
+          }
+          locales = new Set(['en']);
+          _iterator = _createForOfIteratorHelper(Array.isArray(configured) ? configured : []);
+          try {
+            for (_iterator.s(); !(_step = _iterator.n()).done;) {
+              locale = _step.value;
+              if (isLocaleIdentifier(locale)) {
+                locales.add(locale);
+              } else {
+                _log.default.warning('Ignoring invalid i18n.activeLocales entry: %s', JSON.stringify(locale));
+              }
+            }
+          } catch (err) {
+            _iterator.e(err);
+          } finally {
+            _iterator.f();
+          }
+          _context2.next = 1;
+          return Promise.all((0, _toConsumableArray2.default)(locales).map(/*#__PURE__*/function () {
+            var _ref = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee(locale) {
+              var catalog;
+              return _regenerator.default.wrap(function (_context) {
+                while (1) switch (_context.prev = _context.next) {
+                  case 0:
+                    _context.next = 1;
+                    return readTranslation(locale);
+                  case 1:
+                    catalog = _context.sent;
+                    return _context.abrupt("return", catalog !== null || locale === 'en' ? locale : null);
+                  case 2:
+                  case "end":
+                    return _context.stop();
+                }
+              }, _callee);
+            }));
+            return function (_x2) {
+              return _ref.apply(this, arguments);
+            };
+          }()));
+        case 1:
+          available = _context2.sent;
+          return _context2.abrupt("return", available.filter(function (locale) {
+            return locale !== null;
+          }));
+        case 2:
+        case "end":
+          return _context2.stop();
+      }
+    }, _callee2);
+  }));
+  return _resolveConfiguredLocales.apply(this, arguments);
+}
+function getAvailableLocales() {
+  if (!availableLocalesPromise) {
+    var _config$i18n;
+    availableLocalesPromise = resolveConfiguredLocales((_config$i18n = _config.default.i18n) === null || _config$i18n === void 0 ? void 0 : _config$i18n.activeLocales);
+  }
+  return availableLocalesPromise.then(function (locales) {
+    return (0, _toConsumableArray2.default)(locales);
+  });
+}
+function loadTranslation(_x) {
+  return _loadTranslation.apply(this, arguments);
+}
+function _loadTranslation() {
+  _loadTranslation = (0, _asyncToGenerator2.default)(/*#__PURE__*/_regenerator.default.mark(function _callee3(locale) {
+    var _yield$readTranslatio;
+    var availableLocales, _t, _t2, _t3;
+    return _regenerator.default.wrap(function (_context3) {
+      while (1) switch (_context3.prev = _context3.next) {
+        case 0:
+          _context3.next = 1;
+          return getAvailableLocales();
+        case 1:
+          availableLocales = _context3.sent;
+          if (availableLocales.includes(locale)) {
+            _context3.next = 2;
+            break;
+          }
+          return _context3.abrupt("return", {});
+        case 2:
+          _context3.next = 3;
+          return readTranslation(locale);
+        case 3:
+          _t2 = _yield$readTranslatio = _context3.sent;
+          _t = _t2 !== null;
+          if (!_t) {
+            _context3.next = 4;
+            break;
+          }
+          _t = _yield$readTranslatio !== void 0;
+        case 4:
+          if (!_t) {
+            _context3.next = 5;
+            break;
+          }
+          _t3 = _yield$readTranslatio;
+          _context3.next = 6;
+          break;
+        case 5:
+          _t3 = {};
+        case 6:
+          return _context3.abrupt("return", _t3);
+        case 7:
+        case "end":
+          return _context3.stop();
+      }
+    }, _callee3);
+  }));
+  return _loadTranslation.apply(this, arguments);
 }
 /**
  * Parses an Accept-Language header to obtain the language codes, optional subtags and weights.
@@ -186,7 +330,7 @@ function getAcceptedLanguageCodes(request) {
 <br class="clear">
 
 <footer>
-    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 3.6.7</a> on Sun Dec 06 2026 05:49:16 GMT+0000 (Coordinated Universal Time) using the Minami theme.
+    Generated by <a href="https://github.com/jsdoc3/jsdoc">JSDoc 3.6.7</a> on Wed Dec 09 2026 17:22:22 GMT+0000 (Coordinated Universal Time) using the Minami theme.
 </footer>
 
 <script>prettyPrint();</script>
