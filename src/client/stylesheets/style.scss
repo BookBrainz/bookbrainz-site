@@ -325,7 +325,12 @@ a.contact-text:visited {
 	width: 100%;
 }
 
-.react-select__input, .Select-input input{
+.react-select__value-container > div:has(> .react-select__input) {
+	flex: 1;
+	min-width: 0;
+}
+
+.react-select__input input, .Select-input input{
 	width: 100% !important;
 }
 
