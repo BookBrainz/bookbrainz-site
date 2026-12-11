@@ -39,7 +39,7 @@
 			"host": "postgres",
 			"database": "bookbrainz",
 			"user": "bookbrainz",
-			"password": ""
+			"password": "bookbrainz"
 		}
 	},
 	"search": {
