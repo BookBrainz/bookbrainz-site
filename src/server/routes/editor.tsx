@@ -591,50 +591,55 @@ router.get('/:id/achievements', async (req, res, next) => {
 	}
 });
 
-async function rankUpdate(orm, editorId, bodyRank, rank) {
-	const {AchievementUnlock} = orm;
-
-	// Get the achievement unlock which is currently in this "rank"/slot
-	const unlockToUnrank = await new AchievementUnlock({
-		editorId,
-		profileRank: rank
-	})
-		.fetch({require: false});
-
-
-	// If there's a match, then unset the rank on the unlock, and save
-	if (unlockToUnrank !== null) {
-		await unlockToUnrank.set('profileRank', null).save();
+export function updateAchievementRanks(orm, editorId, ranks) {
+	const {AchievementUnlock, Editor, bookshelf} = orm;
+	const selected = ranks.filter(value => value !== '');
+	if (ranks.some(value => typeof value !== 'string' || (value !== '' && !(/^[1-9]\d*$/).test(value))) ||
+		new Set(selected).size !== selected.length) {
+		throw new error.BadRequestError('Invalid achievement selection');
 	}
 
-	if (bodyRank === '') {
-		return false;
-	}
+	return bookshelf.transaction(async (transacting) => {
+		// Serialize updates to the same editor's profile ranks.
+		await new Editor({id: editorId})
+			.query(query => query.forUpdate())
+			.fetch({require: true, transacting});
+		const unlocks = await new AchievementUnlock().where('editor_id', editorId).fetchAll({transacting});
+		const selectedUnlocks = ranks.map(value => (value === '' ? null :
+			unlocks.find(unlock => String(unlock.get('achievementId')) === value)));
+		if (selectedUnlocks.some((unlock, index) => ranks[index] !== '' && !unlock)) {
+			throw new error.BadRequestError('An achievement has not been unlocked by this editor');
+		}
 
-	// Then fetch the achievement to be placed in the specified rank
-	const unlockToRank = await new AchievementUnlock({
-		achievementId: parseInt(bodyRank, 10),
-		editorId
-	})
-		.fetch({require: true});
-
-	// TODO: this can throw, so missing error handling (but so was old code)
-
-	// And set the rank on the achievement and save it
-	return unlockToRank.set('profileRank', rank).save();
+		for (const unlock of unlocks.models) {
+			if ([1, 2, 3].includes(unlock.get('profileRank'))) {
+				// Save sequentially within the transaction.
+				// eslint-disable-next-line no-await-in-loop
+				await unlock.save({profileRank: null}, {transacting});
+			}
+		}
+		for (const [index, unlock] of selectedUnlocks.entries()) {
+			if (unlock) {
+				// eslint-disable-next-line no-await-in-loop
+				await unlock.save({profileRank: index + 1}, {transacting});
+			}
+		}
+	});
 }
 
 
-router.post('/:id/achievements/', auth.isAuthenticatedForHandler, async (req, res) => {
-	const {orm} = req.app.locals;
+router.post('/:id/achievements/', auth.isAuthenticatedForHandler, async (req, res, next) => {
 	const userId = parseInt(req.params.id, 10);
 	if (!isCurrentUser(userId, req.user)) {
-		throw new Error('Not authenticated');
+		return next(new error.NotAuthenticatedError());
 	}
-	await rankUpdate(orm, userId, req.body.rank1, 1);
-	await rankUpdate(orm, userId, req.body.rank2, 2);
-	await rankUpdate(orm, userId, req.body.rank3, 3);
-	return res.redirect(`/editor/${req.params.id}`);
+	try {
+		await updateAchievementRanks(req.app.locals.orm, userId, [req.body.rank1, req.body.rank2, req.body.rank3]);
+		return res.redirect(`/editor/${req.params.id}`);
+	}
+	catch (err) {
+		return next(err);
+	}
 });
 
 
