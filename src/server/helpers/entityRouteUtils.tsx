@@ -127,7 +127,7 @@ export function generateEntityMergeProps(
 	initialStateCallback: (entity: any) => any = () => new Object()
 ): any {
 	const {entityType, mergingEntities} = additionalProps;
-	const {t: translate} = createI18n(res.locals.locale, res.locals.i18nResources);
+	const {t: translate} = createI18n(res.locals.locale, res.locals.i18nResources, res.locals.availableLocales);
 	const entityCount = mergingEntities.length;
 	const entityName = translate(`common.entityType.${_.camelCase(entityType)}`, {entityCount});
 	const entity = mergingEntities[0];

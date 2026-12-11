@@ -33,6 +33,7 @@ import {
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import Footer from './../components/footer';
 import {I18nextProvider} from 'react-i18next';
+import LanguageSelect from '../components/language-select';
 import MergeQueue from '../components/pages/parts/merge-queue';
 import PropTypes from 'prop-types';
 import React from 'react';
@@ -54,7 +55,7 @@ class Layout extends React.Component {
 		this.handleDropdownClick = this.handleDropdownClick.bind(this);
 		this.handleMouseDown = this.handleMouseDown.bind(this);
 		const i18nConfig = props.i18n || {locale: 'en', resources: {}};
-		this.i18n = createI18n(i18nConfig.locale, i18nConfig.resources);
+		this.i18n = createI18n(i18nConfig.locale, i18nConfig.resources, i18nConfig.availableLocales);
 	}
 
 	handleMouseDown(event) {
@@ -379,6 +380,7 @@ class Layout extends React.Component {
 					</Nav.Item>
 				</Nav>
 				{this.renderDocsDropdown()}
+				<LanguageSelect availableLocales={this.props.i18n?.availableLocales}/>
 				{
 					user && user.id ?
 						this.renderLoggedInDropdown() : this.renderGuestDropdown()

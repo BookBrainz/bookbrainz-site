@@ -44,8 +44,8 @@ describe('Entity helper translations', () => {
 	let frenchI18n;
 	beforeEach(() => {
 		previousI18n = getI18n();
-		englishI18n = createI18n('en', resources);
-		frenchI18n = createI18n('fr', resources);
+		englishI18n = createI18n('en', resources, ['en', 'fr']);
+		frenchI18n = createI18n('fr', resources, ['en', 'fr']);
 	});
 
 	afterEach(() => {

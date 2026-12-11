@@ -14,8 +14,39 @@ hardcoding English text in components, we store user-visible strings in the Engl
 Each language has its own `public/locales/<locale>/translation.json` file. The server loads the
 selected language and English fallback resources and passes them to the React i18n provider.
 
-When a translator adds a French translation on Weblate, the same component will automatically
-render French text for French-speaking users, no code changes needed.
+## Available UI Languages
+
+UI language activation is controlled by deployment configuration:
+
+```json
+"i18n": {
+  "activeLocales": ["en", "fr"]
+}
+```
+
+Set this in your local configuration to preview a translation. If omitted, only English
+is enabled. English is always included as the fallback, and duplicate locales are removed.
+Other locales must be valid language tags (for example `es`, `pt-BR`, or `zh-Hant`)
+and have a readable JSON object catalog in `public/locales/<locale>/translation.json`.
+The identifier must match the catalog directory; underscores are also accepted, such as `pt_BR`.
+Invalid identifiers and missing or invalid
+catalogs are logged and skipped without preventing startup or disabling other valid
+languages. A non-array `activeLocales` setting falls back to English. If even the English
+catalog is unavailable, the app still starts and untranslated keys are displayed.
+
+Adding a language requires deploying its catalog and enabling it in configuration; no source-code
+registration is needed. Catalog presence never enables a language.
+Catalogs synced from Weblate remain unavailable in the UI until explicitly enabled.
+The `locales: ['en']` setting in `i18next.config.js` controls source extraction only.
+
+The navigation selector shows a globe icon and the selected language’s native name.
+Dropdown items show only native language names, supplied by `Intl.DisplayNames`. Selecting one stores the `bb_lang` cookie for one year and reloads
+the current URL, keeping server and client text in sync, including for signed-out visitors.
+Inactive languages are rejected from cookies, browser preferences, and client i18next
+resolution; their catalogs are not loaded by the server. Regional preferences first
+match an active exact locale, then an active parent (for example, `pt-BR` selects `pt`
+when only `pt` is active). Preferences with no active match fall back to English.
+Missing strings in active languages also fall back to English.
 
 ## Writing a Translatable Component
 

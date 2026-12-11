@@ -3,6 +3,9 @@
 {{- end -}}
 
 {
+	"i18n": {
+		"activeLocales": {{template "KEY" "i18n/active_locales"}}
+	},
 	"site": {
 		"proxyTrust": true,
 		"log": "error",

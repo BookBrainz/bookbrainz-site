@@ -25,13 +25,14 @@ import * as error from '../../common/helpers/error';
 import * as utils from '../helpers/utils';
 import type {Response as $Response, NextFunction, Request} from 'express';
 import {ENTITY_TYPES, getRelationshipTargetBBIDByTypeId} from '../../client/helpers/entity';
-import {getAcceptedLanguageCodes, getAvailableLocales, loadTranslation} from './i18n';
+import {getAcceptedLanguageCodes, getAvailableLocales, loadTranslation, parseAcceptLanguage} from './i18n';
 import {getWikipediaExtract, selectWikipediaPage} from './wikimedia';
 
 import _ from 'lodash';
 import {getReviewsFromCB} from './critiquebrainz';
 import {getWikidataId} from '../../common/helpers/wikimedia';
 import log from 'log';
+import {resolveActiveLocale} from '../../common/i18n/languages';
 
 
 interface $Request extends Request {
@@ -456,13 +457,14 @@ export async function i18nMiddleware(req: $Request, res: $Response, next: NextFu
 	const availableLocales = await getAvailableLocales();
 
 	const rawCookies = req.headers.cookie ?? '';
-	const cookieLang = rawCookies.split('; ')
+	const cookieLang = rawCookies.split(';').map(cookie => cookie.trim())
 		.find(lang => lang.startsWith('bb_lang='))
 		?.split('=')[1];
-	const headerLang = getAcceptedLanguageCodes(req)
-		.find(language => availableLocales.includes(language)) ?? 'en';
-	const preferred = cookieLang ?? headerLang;
-	const locale = availableLocales.includes(preferred) ? preferred : 'en';
+	const headerLang = parseAcceptLanguage(req.headers['accept-language'] ?? '')
+		.filter(language => language.weight > 0)
+		.map(language => resolveActiveLocale([language.code, ...language.subtags].join('-'), availableLocales))
+		.find(Boolean);
+	const locale = cookieLang ? resolveActiveLocale(cookieLang, availableLocales) ?? 'en' : headerLang ?? 'en';
 
 	const resources: Record<string, any> = {
 		[locale]: {

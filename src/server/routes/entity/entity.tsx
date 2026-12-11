@@ -154,7 +154,7 @@ export function displayEntity(req: PassportRequest, res: $Response) {
 				genderOptions: res.locals.genders,
 				identifierTypes
 			});
-			const {t: translate} = createI18n(res.locals.locale, res.locals.i18nResources);
+			const {t: translate} = createI18n(res.locals.locale, res.locals.i18nResources, res.locals.availableLocales);
 			const markup = ReactDOMServer.renderToString(
 				<Layout {...propHelpers.extractLayoutProps(props)}>
 					<EntityComponent

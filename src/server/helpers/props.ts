@@ -40,6 +40,7 @@ export function generateProps<T>(req: PassportRequest, res: Response, props?: T)
 	const merged = Object.assign(baseObject, locals, props);
 
 	merged.i18n = {
+		availableLocales: res.locals.availableLocales || ['en'],
 		locale: res.locals.locale || 'en',
 		resources: i18nResources || {}
 	};
