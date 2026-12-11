@@ -186,5 +186,19 @@ describe('OAuth webhook event handlers', () => {
 			expect(deletedEditor.get('cachedMetabrainzName')).to.equal('<deleted>');
 			expect(deletedEditor.get('name')).to.equal(`Deleted Editor #${editor.id}`);
 		});
+
+		it('should delete the editor\'s OAuth tokens for every service', async () => {
+			const editor = await createEditorFromWebhook(790, 'tokenuser');
+			const {saveOauthToken} = orm.func.externalServiceOauth;
+			await saveOauthToken(editor.id, 'metabrainz', 'mb-access', 'mb-refresh', 0, ['profile'], orm);
+			await saveOauthToken(editor.id, 'critiquebrainz', 'cb-access', 'cb-refresh', 0, ['review'], orm);
+
+			await handleUserDeleted(orm, {
+				user_id: 790
+			}, deliveryId);
+
+			const rows = await orm.bookshelf.knex('bookbrainz.external_service_oauth').where({editor_id: editor.id});
+			expect(rows).to.be.empty;
+		});
 	});
 });

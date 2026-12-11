@@ -34,7 +34,7 @@ describe('searchByName for editors', () => {
 	before(async () => {
 		const editor = await createEditor();
 		editorId = editor.get('id');
-		await new Editor({id: editorId}).save({metabrainzOauthAccessToken: token}, {patch: true});
+		await orm.func.externalServiceOauth.saveOauthToken(editorId, 'metabrainz', token, 'refresh', 0, ['profile'], orm);
 		// The search index is not needed: the client answers with one hit for the editor
 		if (!search.getClient()) {
 			await search.init(orm, {node: 'http://127.0.0.1:1'});

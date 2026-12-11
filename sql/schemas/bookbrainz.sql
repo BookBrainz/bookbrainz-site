@@ -17,7 +17,8 @@ CREATE TYPE bookbrainz.entity_type AS ENUM (
 );
 
 CREATE TYPE bookbrainz.external_service_oauth_type AS ENUM (
-    'critiquebrainz'
+    'critiquebrainz',
+    'metabrainz'
 );
 
 CREATE TYPE bookbrainz.admin_action_type AS ENUM (
@@ -33,8 +34,6 @@ CREATE TABLE bookbrainz.editor (
 	id SERIAL PRIMARY KEY,
 	name VARCHAR(64) NOT NULL UNIQUE CHECK (name <> ''),
 	metabrainz_user_id INTEGER CHECK (metabrainz_user_id >= 0),
-	metabrainz_oauth_access_token TEXT,
-	metabrainz_oauth_refresh_token TEXT,
 	cached_metabrainz_name VARCHAR(64),
 	reputation INT NOT NULL DEFAULT 0,
 	bio TEXT NOT NULL DEFAULT '',
