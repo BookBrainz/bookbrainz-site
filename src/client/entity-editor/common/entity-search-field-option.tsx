@@ -19,6 +19,7 @@
 
 import {Form, InputGroup, OverlayTrigger, Tooltip} from 'react-bootstrap';
 import _, {DebouncedFunc} from 'lodash';
+import {bbidFromBookBrainzURL, isValidBBID} from '../../../common/helpers/utils';
 import {ENTITY_TYPES} from 'bookbrainz-data/lib/types/entity';
 import EntitySelect from './entity-select';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -29,7 +30,6 @@ import SelectAsync from 'react-select/async';
 import type {TFunction} from 'i18next';
 import ValidationLabel from './validation-label';
 import {faQuestionCircle} from '@fortawesome/free-solid-svg-icons';
-import {isValidBBID} from '../../../common/helpers/utils';
 import makeImmutable from './make-immutable';
 import request from 'superagent';
 import {withTranslation} from 'react-i18next';
@@ -191,11 +191,9 @@ class EntitySearchFieldOption extends React.Component<Props> {
 			}];
 		}
 		let manipulatedQuery = query;
-		const bookbrainzURLRegex =
-			/bookbrainz\.org\/\w+\/([0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/gi;
-		const regexpResults = bookbrainzURLRegex.exec(query);
-		if (regexpResults && regexpResults.length) {
-			manipulatedQuery = regexpResults[1];
+		const bbidFromURL = bbidFromBookBrainzURL(query);
+		if (bbidFromURL) {
+			manipulatedQuery = bbidFromURL;
 		}
 		if (isValidBBID(manipulatedQuery)) {
 			const entity = await request.get(`/search/entity/${manipulatedQuery}`).then((res) => res.body).catch(() => null);

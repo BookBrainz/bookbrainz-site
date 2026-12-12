@@ -8,12 +8,29 @@ import {IdentifierType} from '../../client/unified-form/interface/type';
 import type {LazyLoadedEntityT} from 'bookbrainz-data/lib/types/entity';
 
 /**
+ * BookBrainz UUID (bbid), without anchors. Shared by the validator and URL parser.
+ *
+ * @private
+ */
+const _bbidPattern =
+	'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
+/**
  * Regular expression for valid BookBrainz UUIDs (bbid)
  *
  * @private
  */
-const _bbidRegex =
-	/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const _bbidRegex = new RegExp(`^${_bbidPattern}$`);
+
+/**
+ * Entity URL on any bookbrainz.org host. The BBID may be followed by a subpage, query, or hash.
+ *
+ * @private
+ */
+const _bookbrainzEntityURLRegex = new RegExp(
+	`bookbrainz\\.org/[a-z0-9-]+/(${_bbidPattern})(?=$|[/?#])`,
+	'i'
+);
 
 /**
  * Tests if a BookBrainz UUID is valid
@@ -23,6 +40,21 @@ const _bbidRegex =
  */
 export function isValidBBID(bbid: string): boolean {
 	return _bbidRegex.test(bbid);
+}
+
+/**
+ * Extracts a BookBrainz UUID from a pasted entity URL.
+ * Accepts any bookbrainz.org host, including beta and www, and ignores a trailing hash, query, or subpage.
+ *
+ * @param {string} input - Pasted text, either a URL or some other search query
+ * @returns {string|null} - The BBID, or null when the text is not a BookBrainz entity URL
+ */
+export function bbidFromBookBrainzURL(input: string): string | null {
+	if (!isString(input)) {
+		return null;
+	}
+	const match = _bookbrainzEntityURLRegex.exec(input.trim());
+	return match ? match[1].toLowerCase() : null;
 }
 
 /**
